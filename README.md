@@ -12,7 +12,7 @@
 | 쓰는 사람 | 나 혼자 | 여러 사람 (초대 링크로 참여) |
 | 로그인 | 없음 | 구글 로그인. 공개 보기 링크만 로그인 없이 (익명) |
 | 권한 | 링크 아는 사람 누구나 | 대진마다 주최자 · 공동 운영자 · 참가자 · 관전자 |
-| Firebase 프로젝트 | `tennis-calendar-38db5` | 대진 전용 (새로 만듦) |
+| Firebase 프로젝트 | `tennis-calendar-38db5` | `tennis-bracket-35c47` |
 
 - 규칙을 게시해도 캘린더에 영향이 없다.
 - 같은 구글 계정이어도 두 프로젝트의 uid 는 다르다. 캘린더 연동은 데이터 공유가 아니라 **링크**로 한다 (예: 대진 화면의 "캘린더에 추가"가 날짜·시간·장소를 담은 캘린더 등록 링크를 연다).
@@ -51,8 +51,8 @@ brackets/{bracketId}              대진: 이름·날짜·방식 설정·상태�
 
 ## 처음 설정
 
-1. [Firebase 콘솔](https://console.firebase.google.com)에서 대진용 새 프로젝트를 만든다. (Spark 무료 요금제로 충분)
-2. 프로젝트 ID 를 [`.firebaserc`](.firebaserc) 의 `REPLACE-WITH-BRACKET-PROJECT-ID` 자리에 넣는다.
+1. 대진용 프로젝트 `tennis-bracket-35c47` 은 만들어져 있고 [`.firebaserc`](.firebaserc) 에 들어 있다. (Spark 무료 요금제로 충분)
+2. (다른 프로젝트로 옮길 때만) `.firebaserc` 의 프로젝트 ID 를 바꾼다.
 3. **Firestore Database** 를 만든다 (위치: `asia-northeast3` 서울 권장).
 4. **Authentication → 로그인 방법**에서 **Google** 과 **익명**을 켠다. (익명은 공개 보기 링크용)
 5. **Authentication → 설정 → 승인된 도메인**에 대진 앱을 올릴 도메인을 추가한다.
