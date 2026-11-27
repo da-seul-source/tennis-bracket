@@ -40,8 +40,8 @@ brackets/{bracketId}                     대진
 | status | `ready` \| `live` \| `done` | 준비 / 진행 / 종료. `done` 이면 점수는 운영진만 |
 | ownerUid | string | 주최자 uid. 주최자 넘기기·자동 승계로만 바뀐다 |
 | settings | map | 방식 설정. 프로토타입의 `cfg` 그대로: `sport, partner, score, format, mode, scale, courts, courtNames, games, counts, warm, clean, nTeams, teamMode, rank, plan, per` |
-| rounds | list | 라운드별 시간과 쉬는 사람: `[{t0, t1, rest:[playerId]}]` (분 단위) |
-| fair | map? | 공평성 지표: `spread, pRep, oRep, dblRest, min, max` |
+| layout | string | 앱 화면용 대진 사본(JSON 문자열, 점수 제외). 라운드·쉬는 사람·공평성 지표 등 배열 안의 배열이 있어 문자열로 둔다 |
+| gen | int | 대진 세대. 다시 섞을 때마다 1 올라가고 경기 문서 id 앞에 붙는다 |
 | createdAt, updatedAt | timestamp | |
 | updatedBy | string | 마지막으로 바꾼 uid |
 | deletedAt | timestamp \| null | 휴지통에 넣은 시각. 값이 있으면 주최자만 볼 수 있다 |
@@ -105,11 +105,12 @@ brackets/{bracketId}                     대진
 | ci | number? | 캐릭터 색 |
 | linkedUid | string \| null | 연결된 계정. 한 선수에 계정 하나, 한 대진에서 계정당 선수 하나 |
 
-## brackets/{b}/matches/{matchId}
-경기 일정 한 줄과 그 결과.
+## brackets/{b}/matches/{gen}_{n}
+경기 일정 한 줄과 그 결과. 문서 id 는 `대진 세대_게임 번호` (예: `1_3`). 다시 섞으면 새 세대 문서를 만들고 이전 세대는 지운다. 그래서 이전 대진의 점수 기록과 섞이지 않는다.
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
+| gen | int | 대진 세대 |
 | round | int | 라운드 (1부터) |
 | n | int | 전체 게임 번호 |
 | court | int | 코트 순번 |

@@ -263,7 +263,7 @@ service cloud.firestore {
         function validPlayer(d) {
           return isStr(d.name, 30) && d.name.size() > 0
             && d.gender in ['F', 'M']
-            && (d.linkedUid == null || d.linkedUid is string);
+            && (d.get('linkedUid', null) == null || d.linkedUid is string);
         }
         allow read: if canRead(b);
         allow create: if staffAfter(b) && aliveAfter(b) && validPlayer(request.resource.data);

@@ -17,10 +17,22 @@
 - 규칙을 게시해도 캘린더에 영향이 없다.
 - 같은 구글 계정이어도 두 프로젝트의 uid 는 다르다. 캘린더 연동은 데이터 공유가 아니라 **링크**로 한다 (예: 대진 화면의 "캘린더에 추가"가 날짜·시간·장소를 담은 캘린더 등록 링크를 연다).
 
+## 앱
+
+[`app/index.html`](app/index.html) 한 장이 대진 앱이다. 주소: **https://da-seul-source.github.io/tennis-bracket/** (GitHub Pages, `main` 에 올리면 자동 배포)
+
+- 로그인하지 않으면 지금처럼 이 기기에만 저장된다. 구글로 로그인하면 대진이 Firebase 에 저장되고 멤버를 초대할 수 있다.
+- 초대 링크: `…/tennis-bracket/?join=<코드>`. 열면 구글 로그인 → 대진 이름·날짜·역할 확인 → 참여하기.
+- 공개 보기 링크: `…/tennis-bracket/?view=<대진id>.<코드>`. 로그인 화면 없이 일정·결과를 본다.
+- 카카오톡 안에서 초대 링크를 열면 구글이 로그인을 막기 때문에, 앱이 자동으로 바깥 브라우저로 다시 연다.
+- 점수는 실시간으로 모든 멤버 화면에 반영된다. 같은 경기를 동시에 고치면 나중 사람에게 "다른 사람이 먼저 수정했어요"가 뜬다.
+- 개발용: 주소 뒤에 `?emu=1` 을 붙이면 로컬 에뮬레이터(`npx firebase emulators:start --only firestore,auth`)에 붙는다.
+
 ## 파일
 
 | 파일 | 내용 |
 |---|---|
+| [`app/index.html`](app/index.html) | 대진 앱 (화면 + Firebase 연결) |
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | 컬렉션·문서·필드 설명, 권한 요약표 |
 | [`firestore.rules`](firestore.rules) | 보안 규칙 (대진 권한 정책 확정본) |
 | [`firestore.indexes.json`](firestore.indexes.json) | "내 대진" 목록용 `members.uid` collectionGroup 인덱스 |
@@ -55,9 +67,10 @@ brackets/{bracketId}              대진: 이름·날짜·방식 설정·상태�
 2. (다른 프로젝트로 옮길 때만) `.firebaserc` 의 프로젝트 ID 를 바꾼다.
 3. **Firestore Database** 를 만든다 (위치: `asia-northeast3` 서울 권장).
 4. **Authentication → 로그인 방법**에서 **Google** 과 **익명**을 켠다. (익명은 공개 보기 링크용)
-5. **Authentication → 설정 → 승인된 도메인**에 대진 앱을 올릴 도메인을 추가한다.
-6. **프로젝트 설정 → 내 앱**에서 웹 앱을 추가하고, 나오는 `firebaseConfig` 를 앱에 넣는다. 웹 앱의 apiKey 는 공개돼도 되는 값이지만, 서비스 계정 키(json)는 절대 커밋하지 않는다.
-7. 규칙과 인덱스 게시:
+5. **Authentication → 설정 → 승인된 도메인**에 `da-seul-source.github.io` 를 추가한다.
+6. 웹 앱 설정(`firebaseConfig`)은 `app/index.html` 에 들어 있다. 웹 apiKey 는 공개돼도 되는 값이다. 그래도 [Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보](https://console.cloud.google.com/apis/credentials?project=tennis-bracket-35c47)에서 이 키의 **HTTP 리퍼러**를 `da-seul-source.github.io/*`, `tennis-bracket-35c47.firebaseapp.com/*` 로 제한해 두면 좋다. 서비스 계정 키(json)는 절대 커밋하지 않는다.
+7. 저장소 **Settings → Pages → Source** 를 **GitHub Actions** 로 바꾼다. (앱 자동 배포)
+8. 규칙과 인덱스 게시:
    ```bash
    npm install
    npx firebase login
