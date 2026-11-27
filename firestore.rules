@@ -1,7 +1,6 @@
 rules_version = '2';
 
-// 테니스 대진 + 개인 테니스 캘린더가 함께 쓰는 Firestore 규칙.
-// Firebase 프로젝트 하나에는 규칙 파일이 하나뿐이라, 캘린더(events) 규칙도 여기에 같이 둔다.
+// 테니스 대진 Firestore 규칙 (대진 전용 Firebase 프로젝트).
 // 권한 정책: "대진 권한(CRUD) 정책" 확정본. 자세한 설명은 docs/DATA_MODEL.md.
 //
 // 역할: host(주최자) · co(공동 운영자) · player(참가자) · viewer(관전자)
@@ -63,19 +62,7 @@ service cloud.firestore {
     function optTime(v) { return v == null || v is timestamp; }
 
     // ---------------------------------------------------------------
-    // 캘린더 일정 (tennis_calendar 저장소의 규칙을 그대로 옮김)
-    // 링크를 아는 사람은 보고, 만들고, 고치고, 지울 수 있다 (로그인 없음)
-    // ---------------------------------------------------------------
-    match /events/{eventId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.keys().hasAll(['date'])
-                            && request.resource.data.date is string
-                            && request.resource.size() < 50 * 1024;
-      allow delete: if true;
-    }
-
-    // ---------------------------------------------------------------
-    // 사용자: 본인만 읽고 쓴다. (캘린더 앱과 같은 uid를 공유)
+    // 사용자: 본인만 읽고 쓴다.
     // ---------------------------------------------------------------
     match /users/{userId} {
       allow read, delete: if signedIn() && uid() == userId;

@@ -390,17 +390,11 @@ describe('대진 삭제', () => {
   });
 });
 
-describe('사용자 · 캘린더', () => {
+describe('사용자', () => {
   test('사용자 문서는 본인만 읽고 쓴다', async () => {
     await assertSucceeds(setDoc(doc(D.pl, 'users/pl'), { displayName: 'pl', email: 'pl@example.com' }));
     await assertFails(getDoc(doc(D.pl2, 'users/pl')));
     await assertFails(setDoc(doc(D.pl2, 'users/pl'), { displayName: 'x' }));
-  });
-  test('캘린더 일정(events) 규칙은 기존과 같다: 로그인 없이 읽고 쓴다', async () => {
-    await assertSucceeds(setDoc(doc(D.nobody, 'events/e1'), { date: '2026-12-03', place: '코트' }));
-    await assertSucceeds(getDoc(doc(D.nobody, 'events/e1')));
-    await assertFails(setDoc(doc(D.nobody, 'events/e2'), { place: '날짜 없음' }));
-    await assertSucceeds(deleteDoc(doc(D.nobody, 'events/e1')));
   });
   test('그 밖의 컬렉션은 막혀 있다', async () => {
     await assertFails(setDoc(doc(D.host, 'anything/x'), { a: 1 }));

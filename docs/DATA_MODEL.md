@@ -12,13 +12,12 @@ brackets/{bracketId}                     대진
   players/{playerId}                     선수 (대진 안의 이름, 계정과 별개)
   matches/{matchId}                      경기 일정 한 줄 + 점수
     history/{version}                    점수 수정 기록 (남기기만, 못 고침)
-events/{eventId}                         개인 테니스 캘린더 일정 (기존 그대로)
 ```
 
 역할 값: `host` 주최자 · `co` 공동 운영자 · `player` 참가자 · `viewer` 관전자. 운영진 = `host` + `co`.
 
 ## users/{uid}
-구글 로그인 계정. 캘린더 앱과 같은 Firebase 프로젝트라 uid 가 같다.
+구글 로그인 계정. 대진 전용 Firebase 프로젝트라 캘린더 앱과 uid 는 다르다.
 
 | 필드 | 타입 | 설명 |
 |---|---|---|

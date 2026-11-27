@@ -5,26 +5,24 @@
 
 ## 개인 캘린더(tennis_calendar)와의 관계
 
+대진은 **대진 전용 Firebase 프로젝트**를 따로 쓴다. 캘린더(`tennis-calendar-38db5`)와 데이터베이스·규칙·사용자 목록이 모두 분리돼 있다.
+
 | | 개인 캘린더 | 대진 (이 저장소) |
 |---|---|---|
 | 쓰는 사람 | 나 혼자 | 여러 사람 (초대 링크로 참여) |
 | 로그인 | 없음 | 구글 로그인. 공개 보기 링크만 로그인 없이 (익명) |
 | 권한 | 링크 아는 사람 누구나 | 대진마다 주최자 · 공동 운영자 · 참가자 · 관전자 |
-| Firestore | `events` | `users`, `invites`, `brackets/…` |
-| Firebase 프로젝트 | `tennis-calendar-38db5` | **같은 프로젝트** |
+| Firebase 프로젝트 | `tennis-calendar-38db5` | 대진 전용 (새로 만듦) |
 
-같은 Firebase 프로젝트를 쓰기 때문에 같은 구글 계정이면 uid 가 같다. 나중에 "대진 경기를 내 캘린더에 넣기" 같은 연동을 할 수 있다.
-
-> ⚠️ **규칙은 프로젝트당 하나뿐이다.** 이 저장소의 `firestore.rules` 를 게시하면 캘린더의 규칙도 이 파일로 바뀐다.
-> 그래서 이 파일 안에 캘린더 `events` 규칙을 그대로 옮겨 두었다. 앞으로 규칙은 **이 저장소에서만** 고치고 게시한다.
-> (tennis_calendar 저장소의 `firestore.rules` 를 따로 게시하면 대진 규칙이 지워진다.)
+- 규칙을 게시해도 캘린더에 영향이 없다.
+- 같은 구글 계정이어도 두 프로젝트의 uid 는 다르다. 캘린더 연동은 데이터 공유가 아니라 **링크**로 한다 (예: 대진 화면의 "캘린더에 추가"가 날짜·시간·장소를 담은 캘린더 등록 링크를 연다).
 
 ## 파일
 
 | 파일 | 내용 |
 |---|---|
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | 컬렉션·문서·필드 설명, 권한 요약표 |
-| [`firestore.rules`](firestore.rules) | 보안 규칙 (대진 권한 정책 확정본 + 캘린더 events) |
+| [`firestore.rules`](firestore.rules) | 보안 규칙 (대진 권한 정책 확정본) |
 | [`firestore.indexes.json`](firestore.indexes.json) | "내 대진" 목록용 `members.uid` collectionGroup 인덱스 |
 | [`src/db.js`](src/db.js) | 대진 만들기, 초대 참여, 점수 저장(동시 수정 방지) 등 도우미 함수 |
 | [`tests/rules.test.js`](tests/rules.test.js) | 에뮬레이터 규칙 테스트 57개 |
@@ -41,7 +39,6 @@ brackets/{bracketId}              대진: 이름·날짜·방식 설정·상태�
   players/{playerId}              선수 이름·성별·NTRP/레벨·구력
   matches/{matchId}               경기: 라운드·코트·양 편·점수·마지막 수정자·시각
     history/{version}             점수 수정 기록
-events/{eventId}                  캘린더 일정 (기존 그대로)
 ```
 
 ### 핵심 결정
@@ -52,18 +49,21 @@ events/{eventId}                  캘린더 일정 (기존 그대로)
 - **점수 동시 수정.** `version` 을 1 올리고 같은 배치에서 `history/{version}` 을 남겨야 저장된다. 같은 버전을 보고 저장한 두 번째 사람은 거절된다.
 - **삭제는 휴지통.** 주최자가 지우면 `deletedAt` 이 찍히고 다른 멤버 목록에서 바로 사라진다.
 
-## 처음 설정 (Firebase 콘솔, `tennis-calendar-38db5`)
+## 처음 설정
 
-1. **Authentication → 로그인 방법**에서 **Google** 과 **익명**을 켠다. (익명은 공개 보기 링크용)
-2. **Authentication → 설정 → 승인된 도메인**에 대진 앱을 올릴 도메인을 추가한다.
-3. 규칙과 인덱스 게시:
+1. [Firebase 콘솔](https://console.firebase.google.com)에서 대진용 새 프로젝트를 만든다. (Spark 무료 요금제로 충분)
+2. 프로젝트 ID 를 [`.firebaserc`](.firebaserc) 의 `REPLACE-WITH-BRACKET-PROJECT-ID` 자리에 넣는다.
+3. **Firestore Database** 를 만든다 (위치: `asia-northeast3` 서울 권장).
+4. **Authentication → 로그인 방법**에서 **Google** 과 **익명**을 켠다. (익명은 공개 보기 링크용)
+5. **Authentication → 설정 → 승인된 도메인**에 대진 앱을 올릴 도메인을 추가한다.
+6. **프로젝트 설정 → 내 앱**에서 웹 앱을 추가하고, 나오는 `firebaseConfig` 를 앱에 넣는다. 웹 앱의 apiKey 는 공개돼도 되는 값이지만, 서비스 계정 키(json)는 절대 커밋하지 않는다.
+7. 규칙과 인덱스 게시:
    ```bash
    npm install
    npx firebase login
    npm run deploy:rules        # firestore.rules + firestore.indexes.json
    ```
    콘솔의 규칙 탭에 `firestore.rules` 내용을 붙여 넣어도 된다. 이 경우 인덱스는 콘솔 → 색인 → 단일 필드에서 `members` 컬렉션 그룹의 `uid` 오름차순을 추가한다.
-4. 앱 웹 설정(`firebaseConfig`)은 캘린더 `index.html` 에 있는 값과 같다. 웹 앱의 apiKey 는 공개돼도 되는 값이지만, 서비스 계정 키(json)는 절대 커밋하지 않는다.
 
 ## 테스트
 
@@ -97,4 +97,4 @@ GitHub Actions 에서도 push·PR 마다 같은 테스트가 돈다 (`.github/wo
 - **30일 뒤 완전 삭제**: 휴지통 정리는 규칙만으로 자동으로 안 된다. 주최자가 앱에서 "완전 삭제"를 누르거나, 나중에 Cloud Functions 예약 작업(Blaze 요금제)을 붙인다.
 - **주최자 계정이 사라졌을 때 참가자 승계**: 공동 운영자 승계는 규칙에 있다. 공동 운영자가 없을 때 참가자가 이어받는 것과 "보기 전용으로 잠금"은 Cloud Functions 가 필요하다.
 - **초대 조회 문서의 대진 이름**: 대진 이름을 바꾸면 `invites/{code}` 의 `title` 도 같이 고쳐야 한다 (운영진이 고칠 수 있게 규칙은 열어 둠).
-- **캘린더 `events` 규칙**: 지금은 링크만 알면 누구나 지울 수 있다. 캘린더에도 구글 로그인을 붙이면 `users/{uid}/events` 로 옮기고 본인만 쓰게 바꾸는 걸 권한다.
+- **캘린더 연동**: 대진 화면에서 "캘린더에 추가" 링크를 만드는 부분은 앱 작업에서 한다.
