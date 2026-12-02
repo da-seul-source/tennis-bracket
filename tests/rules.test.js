@@ -166,9 +166,9 @@ describe('초대 · 참여', () => {
     await dbx.setInviteActive(D.host, B, 'player', true, Timestamp.fromMillis(Date.now() - 60_000));
     await assertFails(dbx.joinWithCode(D.out, who('out'), C.player));
   });
-  test('운영진·참가자는 링크 코드를 읽어 공유할 수 있고, 관전자는 못 읽는다', async () => {
-    for (const k of ['host', 'co', 'pl']) await assertSucceeds(getDoc(doc(D[k], `brackets/${B}/private/links`)));
-    await assertFails(getDoc(doc(D.vw, `brackets/${B}/private/links`)));
+  test('멤버는 관전자까지 누구나 링크 코드를 읽어 공유할 수 있다. 외부인은 못 읽는다', async () => {
+    for (const k of ['host', 'co', 'pl', 'vw']) await assertSucceeds(getDoc(doc(D[k], `brackets/${B}/private/links`)));
+    await assertFails(getDoc(doc(D.out, `brackets/${B}/private/links`)));
   });
   test('재발급·중지·공개 보기는 운영진만', async () => {
     await assertFails(dbx.regenerateCode(D.pl, B, 'player'));

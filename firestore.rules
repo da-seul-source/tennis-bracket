@@ -231,9 +231,9 @@ service cloud.firestore {
 
       // ---------------- 초대·공개 링크 코드 (비밀) ----------------
       // { player:{code,active,expiresAt}, viewer:{code,active,expiresAt}, public:{code,enabled} }
-      // 운영진·참가자는 읽어서 링크를 공유할 수 있다. 관전자는 못 읽는다.
+      // 멤버는 누구나(관전자 포함) 읽어서 링크를 공유할 수 있다. 재발급·중지는 운영진만.
       match /private/{docId} {
-        allow read: if docId == 'links' && roleIn(b, ['host', 'co', 'player']) && alive(b);
+        allow read: if docId == 'links' && isMember(b) && alive(b);
         allow create, update: if docId == 'links' && staffAfter(b) && aliveAfter(b)
           && request.resource.data.keys().hasOnly(['player', 'viewer', 'public'])
           && request.resource.data.player.code is string && request.resource.data.player.code.size() >= 16
