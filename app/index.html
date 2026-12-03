@@ -602,10 +602,11 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
       <details class="more" id="tyHint" style="margin-top:8px"><summary>ⓘ 여복·혼복·남복은 앱이 이렇게 정해요</summary><ol class="rules">
         <li>한 사람당 게임 수를 먼저 똑같이 맞춰요. 차이는 많아야 1게임이에요.</li>
         <li>라운드마다 코트에 나오는 사람의 남녀를 보고 혼복·여복·남복으로 나눠요. 한 사람이 혼복과 동성 복식을 번갈아 치도록 섞어요.</li>
-        <li>남녀 수가 맞지 않아 딱 안 나뉘는 코트만 자유(예: 여1 남3)로 해요.</li>
+        <li>자유복식은 남녀 수 때문에 혼복·여복·남복을 만들 수 없는 코트에서만 해요(예: 여1 남3, 여3 남1). 혼복이 되면 같은 파트너를 또 만나더라도 혼복으로 짜요.</li>
         <li>양 편 실력 합이 비슷하게 맞춰요.</li>
         <li>같은 파트너, 같은 상대는 최대한 덜 겹치게 해요.</li>
-        <li>꼭 정하고 싶은 게임은 위에서 "개별로 짜기"를 눌러 게임마다 골라요.</li></ol></details>
+        <li>게임 수는 한 게임 20~25분으로 잡아 추천해요.</li>
+        <li>꼭 정하고 싶은 게임은 위에서 "개별로 짜기"를 눌러 라운드·코트마다 골라요.</li></ol></details>
       <div class="readout" id="readout"></div>
       <div class="recg" id="recG" hidden></div>
       <p class="warn" id="cWarn"></p>
@@ -915,8 +916,8 @@ function courtsChanged(){$('#cN').textContent=S.courts;document.querySelector('[
 $('#cStep').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)setCourts(S.courts+ +b.dataset.cd)});
 ['#iStart','#iEnd','#iWarm','#iClean'].forEach(id=>$(id).addEventListener('input',()=>{cHint();autoGames();renderReadout()}));
 function cHint(){$('#cHint').textContent=`코트마다 한 게임씩 동시에 진행해요. 이 시간이면 약 ${recGames()}게임까지 칠 수 있어요.`}
-const SLOT_T=30;// 한 게임(6게임 1세트) 평균 분
-function recGames(){const t=timing();return S.courts*Math.max(1,Math.floor(t.play/SLOT_T))}
+const SLOT_T=22.5;// 한 게임 적정 시간 20~25분의 가운데
+function recGames(){const t=timing();return S.courts*Math.max(1,Math.min(Math.round(t.play/SLOT_T),Math.floor(t.play/20)))}
 function fitCounts(G){const vk=visK(),c=S.counts,FREE=S.sport==='single'?'S':S.format==='pair'?'PAIR':'AUTO',tot=vk.reduce((a,k)=>a+(+c[k]||0),0);
   if(!tot){vk.forEach(k=>c[k]=0);c[FREE]=G}else{const raw=vk.map(k=>[k,(+c[k]||0)*G/tot]),fl=raw.map(([k,v])=>[k,Math.floor(v),v-Math.floor(v)]);let left=G-fl.reduce((a,x)=>a+x[1],0);fl.sort((a,b)=>b[2]-a[2]).forEach(x=>{if(left>0&&x[2]>0){x[1]++;left--}});if(left>0)fl[0][1]+=left;fl.forEach(([k,v])=>c[k]=v)}
   if(S.sport==='mixed'&&!c.S&&G>1){c.S=1;const k=vk.find(k=>k!=='S'&&c[k]>0);if(k)c[k]--}
