@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 배경: 앱 메인 색 (인디고) -->
+  <rect width="512" height="512" fill="#5468c9"/>
+  <!-- 코트 라인 느낌 -->
+  <path d="M0 372H512" stroke="#ffffff" stroke-opacity=".18" stroke-width="10"/>
+  <path d="M256 372V512" stroke="#ffffff" stroke-opacity=".18" stroke-width="10"/>
+  <!-- 그림자 -->
+  <ellipse cx="256" cy="420" rx="120" ry="18" fill="#1c1c22" opacity=".18"/>
+  <!-- 테니스공 캐릭터 -->
+  <circle cx="256" cy="240" r="150" fill="#d8e85a"/>
+  <path d="M136 150c60 30 80 150 0 190" stroke="#ffffff" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M376 150c-60 30-80 150 0 190" stroke="#ffffff" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <!-- 큰 흰 눈 -->
+  <ellipse cx="206" cy="226" rx="46" ry="50" fill="#fff"/>
+  <ellipse cx="306" cy="226" rx="46" ry="50" fill="#fff"/>
+  <circle cx="219" cy="234" r="25" fill="#1c1c22"/>
+  <circle cx="307" cy="234" r="25" fill="#1c1c22"/>
+  <circle cx="227" cy="224" r="7" fill="#fff"/>
+  <circle cx="315" cy="224" r="7" fill="#fff"/>
+  <!-- 웃는 입 -->
+  <path d="M238 300q18 16 36 0" stroke="#1c1c22" stroke-width="9" fill="none" stroke-linecap="round"/>
+</svg>
