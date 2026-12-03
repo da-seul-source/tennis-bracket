@@ -232,13 +232,12 @@ button.go:active{transform:translateY(2px);box-shadow:0 1px 0 #b6c925}
 .gen.on{display:grid}
 .gen .court{position:relative;width:min(440px,90vw);height:180px;margin:0 auto 12px}
 .gen .court svg{position:absolute;inset:0;width:100%;height:100%}
-.gen .bx{position:absolute;left:20%;top:38%;width:22px;height:22px;animation:bx 1.1s ease-in-out infinite alternate}
-.gen .by{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fbffd6 0,#e3f25c 32%,#c9dc2e 70%,#a9bc1c);box-shadow:0 12px 8px -8px #0006;animation:by .55s ease-in-out infinite alternate}
-@keyframes bx{to{left:74%}}
-@keyframes by{from{transform:translateY(-56px)}to{transform:translateY(24px)}}
-.gen .pa{animation:bob .55s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
-.gen .pb{animation:bob .55s .27s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
-.gen .rk{animation:sw 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}
+.gen .pa{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
+.gen .pb{animation:bob .5s .25s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
+.gen .rk{transform-box:fill-box;transform-origin:50% 100%}
+.gen .rk.hitL{animation:hitL .32s ease-out}.gen .rk.hitR{animation:hitR .32s ease-out}
+@keyframes hitL{0%{transform:rotate(0)}35%{transform:rotate(-38deg)}100%{transform:rotate(0)}}
+@keyframes hitR{0%{transform:rotate(0)}35%{transform:rotate(38deg)}100%{transform:rotate(0)}}
 @keyframes bob{to{transform:translateY(-6px)}}
 @keyframes sw{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(30deg)}}
 .gen h2{font-size:24px;font-weight:800}
@@ -591,7 +590,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 
 <div class="gen" id="gen" role="status" aria-live="polite">
   <div>
-    <div class="court"><svg viewBox="0 0 560 220" id="genSvg"></svg><div class="bx"><div class="by"></div></div></div>
+    <div class="court"><svg viewBox="0 0 560 220" id="genSvg"></svg></div>
     <h2><span>대진 짜는중</span></h2>
     <p id="genStep"></p>
     <div class="pg"><i id="genBar"></i></div>
@@ -667,8 +666,10 @@ function avBody(p){
 }
 function av(p,s=44){return `<svg class="av" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${avBody(p)}</svg>`}
 function avFile(p,s){return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 64 64"><defs>${CLAYDEFS}</defs>${avBody(p)}</svg>`}
-function racket(x,y,r=0,cls='rk'){return `<g transform="translate(${x} ${y}) rotate(${r})"><g class="${cls}"><g filter="url(#clay)"><rect x="-3" y="-6" width="6" height="26" rx="3" fill="#5a5f7a"/></g><path d="M-7 -18h14M0 -29v22M-6 -24h12M-6 -12h12M-3.5 -29v22M3.5 -29v22" stroke="#ffffffb0" stroke-width=".9"/><g filter="url(#clay)"><ellipse cx="0" cy="-18" rx="11.5" ry="14.5" fill="none" stroke="#ff7fa6" stroke-width="5"/></g></g></g>`}
-const clayBall=(x,y,r)=>`<g filter="url(#clay)"><circle cx="${x}" cy="${y}" r="${r}" fill="#dcef4a"/></g><path d="M${x-r*.8} ${y-r*.45}q${r*.8} ${r*.6} ${r*1.6} 0M${x-r*.8} ${y+r*.45}q${r*.8} ${-r*.6} ${r*1.6} 0" stroke="#fffde8" stroke-width="${r*.12}" fill="none" stroke-linecap="round"/>`;
+/* 캐릭터와 같은 플랫 파스텔 톤의 라켓과 공 */
+function racket(x,y,r=0,cls='rk',id=''){return `<g transform="translate(${x} ${y}) rotate(${r})"><g class="${cls}"${id?` id="${id}"`:''}><rect x="-2.6" y="-4" width="5.2" height="24" rx="2.6" fill="#8a625c"/><ellipse cx="0" cy="-18" rx="11" ry="14" fill="#fff" fill-opacity=".18" stroke="#ea6a5c" stroke-width="4.2"/><path d="M-8 -24h16M-9.5 -18h19M-8 -12h16M-4 -30v24M0 -32v28M4 -30v24" stroke="#fff" stroke-opacity=".55" stroke-width=".9"/></g></g>`}
+const flatBall=(x,y,r,id='')=>`<g${id?` id="${id}"`:''} transform="translate(${x} ${y})"><circle r="${r}" fill="#e3ec5c"/><path d="M${-r*.82} ${-r*.42}q${r*.82} ${r*.62} ${r*1.64} 0M${-r*.82} ${r*.42}q${r*.82} ${-r*.62} ${r*1.64} 0" stroke="#fff" stroke-width="${r*.13}" fill="none" stroke-linecap="round" opacity=".9"/></g>`;
+const clayBall=flatBall;
 function bigChar(p,x,y,s,cls){return `<g transform="translate(${x} ${y})"><g class="${cls}">${av(p,s).replace('<svg class="av"','<svg')}</g></g>`}
 $('#stage').innerHTML=`<svg viewBox="10 20 400 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 <ellipse cx="210" cy="214" rx="190" ry="12" fill="#0a122640"/>
@@ -679,8 +680,21 @@ ${clayBall(210,52,17)}
 </svg>`;
 $('#genSvg').innerHTML=`<ellipse cx="280" cy="204" rx="250" ry="12" fill="#0a122650"/>
 <path d="M30 196h500" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="276" y="110" width="8" height="88" fill="#ffffffaa"/><path d="M240 120h80" stroke="#fff" stroke-width="2"/>
-${bigChar({name:'다슬',ci:0},20,66,130,'pa')}${racket(140,140,20)}
-${bigChar({name:'효기c',ci:1},410,66,130,'pb')}${racket(420,140,-20)}`;
+${bigChar({name:'다슬',ci:0},20,66,130,'pa')}${racket(140,140,20,'rk','rkA')}
+${bigChar({name:'효기c',ci:1},410,66,130,'pb')}${racket(420,140,-20,'rk','rkB')}
+<ellipse id="gsh" cx="0" cy="197" rx="9" ry="2.6" fill="#0a1226" opacity=".25"/>${flatBall(146,123,11,'gball')}`;
+/* 랠리: 라켓에서 맞은 공이 네트를 넘어 상대 코트에 한 번 튀고, 상대 라켓에 맞아 돌아온다 */
+{const A={x:150,y:122},B={x:410,y:122},G=192,D=1050;let t0=0;
+  const arc=(p,q,h,u)=>({x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u-4*h*u*(1-u)});
+  const step=now=>{requestAnimationFrame(step);const g=document.getElementById('gen');if(!g||!g.classList.contains('on')){t0=0;return}
+    if(!t0)t0=now;const T=(now-t0)/D,n=Math.floor(T),u=T-n,dir=n%2===0,from=dir?A:B,to=dir?B:A,bx=from.x+(to.x-from.x)*.72,bounce={x:bx,y:G},K=.64;
+    let pos,sq=1;if(u<K)pos=arc(from,bounce,96,u/K);else pos=arc(bounce,to,46,(u-K)/(1-K));
+    const d=Math.abs(u-K);if(d<.035)sq=.72+d*8;
+    const b=document.getElementById('gball'),sh=document.getElementById('gsh');if(!b)return;
+    b.setAttribute('transform',`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${(2-sq).toFixed(2)} ${sq.toFixed(2)})`);
+    const hgt=Math.max(0,G-pos.y);sh.setAttribute('cx',pos.x.toFixed(1));sh.setAttribute('rx',(10-hgt/16).toFixed(1));sh.setAttribute('opacity',(.28-hgt/600).toFixed(2));
+    if(u>.93&&step.last!==n){step.last=n;const rk=document.getElementById(dir?'rkB':'rkA'),c=dir?'hitR':'hitL';rk.classList.remove(c);void rk.getBBox();rk.classList.add(c)}};
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(step)}
 
 /* ---------- inputs ---------- */
 const TIER={3:'구력자',2:'구찔이',1:'테린이'};
