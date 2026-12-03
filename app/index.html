@@ -1187,12 +1187,14 @@ $('#joinBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return
 $('#newBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}S.step=0;S.editing=null;
   if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.src='';S.title='';S.loc='';S.courts=1;S.courtNames=['1'];S.counts={WD:0,XD:0,MD:0,SD:0,ANY:0,AUTO:0,PAIR:0,SW:0,SM:0,S:0};S.plan=[];S.per=false;
   {const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/30)*30,hm=x=>pad(Math.floor(x/60)%24)+':'+pad(x%60);if(m>=1440)n.setDate(n.getDate()+1);S.date=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());S.start=hm(m%1440);S.end=hm((m+120)%1440)}/* 지금 기준: 시작은 30분 단위로 올림, 2시간 */S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
+/* 날짜를 YYYY-MM-DD 로 맞춘다 (2026-12-3, 20261203, 2026.12.03, 2026-12-03T20:00 등) */
+function normD(v){const m=String(v||'').match(/^(\d{4})[-./]?(\d{1,2})[-./]?(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''}
 function applyPrefill(pre){
   $('#newBtn').click();if(!CLOUD)return;
   const okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||''),okT=v=>/^\d{2}:\d{2}$/.test(v||'');
   if(/^[A-Za-z0-9:_-]{1,64}$/.test(pre.src||''))S.src=pre.src;
   if(pre.title)S.title=String(pre.title).slice(0,40);if(pre.loc)S.loc=String(pre.loc).slice(0,40);
-  if(okD(pre.date))S.date=pre.date;if(okT(pre.start))S.start=pre.start;if(okT(pre.end))S.end=pre.end;
+  if(okD(normD(pre.date)))S.date=normD(pre.date);if(okT(pre.start))S.start=pre.start;if(okT(pre.end))S.end=pre.end;
   const n=Math.min(10,Math.max(1,parseInt(pre.courts)||1));S.courts=n;S.courtNames=Array.from({length:n},(_,i)=>String(i+1));
   if(pre.cn){const cn=String(pre.cn).split(',').map(x=>x.trim().slice(0,12)).filter(Boolean);if(cn.length===n)S.courtNames=cn}
   if(pre.p){const sk=S.scale==='ntrp'?2.5:S.scale==='tier'?2:5;String(pre.p).split('|').slice(0,40).forEach(x=>{const [nm,g]=x.split('~');addPlayer(nm||'',g==='F'||g==='M'?g:'',sk)})}
@@ -1202,7 +1204,8 @@ $('#bEdit').addEventListener('click',()=>{if(R.cfg)Object.assign(S,mig(structure
 const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);c.per=!!c.per;S={...S,...c};try{if(!S.per){S.plan=[];sumG();buildPlan()}return generate()}finally{S=keep}};
 const done=async r=>{const keepCloud=R&&R.did&&(r.again||S.editing===R.id);
   if(keepCloud){const k={did:R.did,role:R.role,status:R.status,owner:R.owner,codes:R.codes,pid:R.pid};r.id=R.id;S.editing=null;save();delete r.again;R=Object.assign(r,k);await pushCloud({clearScores:true})}
-  else if(CLOUD&&!GUEST){delete r.again;S.editing=null;save();try{const did=await createCloud(r);if(S.src){await linkSrc(did,S.src);S.src='';save()}await openCloud(did);loadHome()}catch(e){R=r;saveR();toast('공유 저장에 실패해서 이 기기에만 저장했어요')}}
+  else if(CLOUD&&!GUEST){delete r.again;S.editing=null;save();let did=null;try{did=await createCloud(r)}catch(e){R=r;saveR();toast('공유 저장에 실패해서 이 기기에만 저장했어요')}
+    if(did){try{if(S.src){await linkSrc(did,S.src);S.src='';save()}}catch(e){console.error(e)}try{await openCloud(did)}catch(e){console.error(e)}loadHome()}}
   else{if(r.again&&R&&R.id)r.id=R.id;else if(S.editing){r.id=S.editing;S.editing=null;save()}delete r.again;R=r;saveR()}
   renderResult();if(location.hash!=='#bracket')location.hash='bracket';else showTab();window.scrollTo(0,0)};
 // 대진 짜기를 두 번 눌러도 대진이 두 개 생기지 않게: 저장이 끝날 때까지 잠근다
@@ -1679,7 +1682,7 @@ async function unlinkSrc(did){const o=srcLocal();delete o[did];srcSave(o);const 
 function srcPick(pre,list){
   modal(`<h3>이 일정의 대진인가요?</h3><p class="mut s">${esc(wd(pre.date))}에 내가 들어가 있는 대진이에요. 고르면 다음부터 캘린더에서 바로 열려요.</p><div class="sheetb">${list.map(c=>`<button data-sp="${esc(c.did)}"><span>${esc(c.title)}</span><small>${esc(c.start||'')}–${esc(c.end||'')}${c.loc?' · '+esc(c.loc):''} · ${ROLE[c.role]||''}</small></button>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:12px"><button id="mClose">닫기</button><button class="pri" id="spNew">새로 짜기</button></div>`);
   $('#mClose').onclick=closeModal;$('#spNew').onclick=()=>{closeModal();applyPrefill(pre)};
-  $('#mdBox').querySelectorAll('[data-sp]').forEach(b=>b.onclick=async()=>{const did=b.dataset.sp;closeModal();await linkSrc(did,pre.src);if(await openCloud(did)){location.hash='bracket';showTab();toast('캘린더 일정과 연결했어요')}})}
+  $('#mdBox').querySelectorAll('[data-sp]').forEach(b=>b.onclick=async()=>{const did=b.dataset.sp;closeModal();if(/^[A-Za-z0-9:_-]{1,64}$/.test(pre.src||''))await linkSrc(did,pre.src);if(await openCloud(did)){location.hash='bracket';showTab();toast('캘린더 일정과 연결했어요')}})}
 /* 처음 참여할 때 한 번: 선수 명단에서 나 고르기. 나중엔 멤버 창에서 바꾼다 */
 async function pickMe(){const did=R.did,P=R.ps;const ms=await loadNames(did),linked=Object.fromEntries(ms.filter(x=>x.playerId&&x.id!==ME).map(x=>[x.playerId,1]));
   const ps=Object.values(P).sort((a,b)=>a.name.localeCompare(b.name));
@@ -1782,7 +1785,7 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
       if(pre){if(!u){needLogin();return}try{localStorage.removeItem('tbkNew')}catch(e){}
         const okSrc=/^[A-Za-z0-9:_-]{1,64}$/.test(pre.src||'');
         const hit=okSrc&&CL.find(c=>c.src===pre.src);if(hit&&await openCloud(hit.did)){location.hash='bracket';showTab();return}
-        const same=okSrc&&pre.date?CL.filter(c=>c.date===pre.date):[];if(same.length){location.hash='home';showTab();srcPick(pre,same);return}
+        const nd=normD(pre.date),same=nd?CL.filter(c=>normD(c.date)===nd):[];if(same.length){location.hash='home';showTab();srcPick(pre,same);return}
         applyPrefill(pre);return}}
     if(PENDING_JOIN){const c=PENDING_JOIN;if(u){PENDING_JOIN=null;history.replaceState(null,'',location.pathname+'#home');location.hash='home';showTab()}joinDialog(c);return}
     if(u&&first){first=false;let last=null;try{last=localStorage.getItem('tbk1d')}catch(e){}
