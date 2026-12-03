@@ -437,7 +437,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .icob{width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--p800);flex:none;margin-right:-6px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;background:var(--card);border-radius:14px;padding:14px}
 .kv div{min-width:0}.kv div.w{grid-column:1/-1}#modeC .fopt{text-align:left;justify-items:start;min-height:0;padding:12px 14px}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
-.fair2{margin:6px 2px 0;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
+.sech{font-size:var(--fs-l);font-weight:700;color:var(--ink);margin:18px 2px 8px}#sum .sech:first-child{margin-top:4px}.fair2 summary{list-style:none}.fair2 summary::-webkit-details-marker{display:none}.fair2 summary{justify-content:space-between}.fair2 summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 8px}.fair2[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.fair2{margin:0 2px 4px;background:var(--card);border-radius:12px;padding:2px 12px;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
 #rDock .ghost{color:var(--p800)}
 .fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;width:56px;height:56px;padding:0;border-radius:50%;border:0;background:var(--p600);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--p600) 45%,transparent),0 2px 4px #0000001a;display:grid;place-items:center}
 .fab[hidden]{display:none}.fab.low{bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -625,6 +626,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
     <div class="sum" id="sum"></div>
     <div id="teamsBox"></div>
     <div id="rWarn"></div>
+    <div id="bHead"></div>
     <div id="rounds"></div>
   </div>
 </section>
@@ -1235,9 +1237,11 @@ function renderResult(){
   $('#bRedo').hidden=!isAdm();
   const m=R.meta,P=R.ps;
   const fr=R.fair,nop=m.format==='pair'||m.format==='single';
-  $('#sum').innerHTML=`<dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>코트</dt><dd>${esc(m.courtNames.map(cl).join(', '))}</dd></div><div><dt>인원</dt><dd>${Object.keys(P).length}명 · 1인당 ${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
-    ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}
-    <details class="fair2"><summary>골고루 짜였는지 보기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p>${typeTable()}</details>`;
+  const ids=Object.keys(P),nF=ids.filter(id=>P[id].g==='F').length,nM=ids.filter(id=>P[id].g==='M').length,cN=m.courtNames.length;
+  $('#sum').innerHTML=`<h3 class="sech">경기 일정</h3><dl class="kv"><div class="w"><dt>테니스장</dt><dd>${esc(m.loc||'정하지 않음')}</dd></div><div><dt>코트</dt><dd>${cN}코트 · ${esc(m.courtNames.map(cs).join(', '))}</dd></div><div><dt>인원</dt><dd>${ids.length}명${nF||nM?` · 여 ${nF} 남 ${nM}`:''}</dd></div></dl>
+    <h3 class="sech">게임 정보</h3><dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>1인당</dt><dd>${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
+    ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}`;
+  $('#bHead').innerHTML=`<h3 class="sech">대진표</h3><details class="fair2"><summary>골고루 짜였는지 확인하기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
   $('#rWarn').innerHTML='';
