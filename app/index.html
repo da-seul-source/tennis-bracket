@@ -441,7 +441,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;background:var(--card);border-radius:14px;padding:14px}
 .kv div{min-width:0}.kv div.w{grid-column:1/-1}#modeC .fopt{text-align:left;justify-items:start;min-height:0;padding:12px 14px}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
 .oldn{margin:10px 2px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:var(--fs-m);color:var(--ink)}
-.mepick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:50vh;overflow:auto}.mepick button{display:flex;align-items:center;gap:8px;justify-content:flex-start;height:auto;min-height:44px;padding:8px 10px;font-weight:500}.mepick small{margin-left:auto;color:var(--mut);font-size:var(--fs-xs)}
+.mepick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:50vh;overflow:auto}.mepick button{display:flex;align-items:center;gap:8px;justify-content:flex-start;height:auto;min-height:44px;padding:8px 10px;font-weight:500}.mepd{font-size:var(--fs-s);color:var(--mut);margin:4px 0 12px}.mepick button:disabled{opacity:.4;cursor:default;background:var(--soft)}.mepick small{margin-left:auto;color:var(--mut);font-size:var(--fs-xs)}
 .sech{font-size:var(--fs-l);font-weight:700;color:var(--ink);margin:18px 2px 8px}#sum .sech:first-child{margin-top:4px}.fair2 summary{list-style:none}.fair2 summary::-webkit-details-marker{display:none}.fair2 summary{justify-content:space-between}.fair2 summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 8px}.fair2[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .fair2{margin:0 2px 4px;background:var(--card);border-radius:12px;padding:2px 12px;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
 #rDock .ghost{color:var(--p800)}
@@ -473,6 +473,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
 .pl .nmi{height:30px;padding:0 8px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%}
 .lbl2{margin:14px 0 6px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
 .cnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.cnames input{text-align:center}
+.ttwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.ttab th{white-space:nowrap;line-height:1.2}.ttab td.z{color:var(--mut);opacity:.45}.ttab td.hl{color:#b45309;font-weight:700}.tcell{all:unset;cursor:pointer;color:#b45309;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:2px 6px}.tnote{font-size:var(--fs-xs);color:var(--mut);margin:6px 2px 0}
 .ttab{width:100%;border-collapse:collapse;margin-top:8px;font-size:var(--fs-s)}.ttab th,.ttab td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line)}.ttab th{color:var(--mut);font-weight:600}.ttab td:first-child,.ttab th:first-child{text-align:left}
 .gx{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;font-style:normal;font-size:var(--fs-xs);font-weight:700;margin-left:3px;vertical-align:1px;flex:none}.gx.gF{background:#fde7ef;color:#c2416f}.gx.gM{background:#e3edff;color:#2f5bd0}
 .rules{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:var(--fs-s);color:var(--mut);line-height:1.5}
@@ -1265,7 +1266,7 @@ function renderResult(){
   $('#sum').innerHTML=`<h3 class="sech">경기 일정</h3><dl class="kv"><div class="w"><dt>테니스장</dt><dd>${esc(m.loc||'정하지 않음')}</dd></div><div><dt>코트</dt><dd>${cN}코트 · ${esc(m.courtNames.map(cs).join(', '))}</dd></div><div><dt>인원</dt><dd>${ids.length}명${nF||nM?` · 여 ${nF} 남 ${nM}`:''}</dd></div></dl>
     <h3 class="sech">게임 정보</h3><dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>1인당</dt><dd>${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
     ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}`;
-  $('#bHead').innerHTML=`<h3 class="sech">대진표</h3><details class="fair2"><summary>골고루 짜였는지 확인하기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p>${typeTable()}</details>`;
+  $('#bHead').innerHTML=`<h3 class="sech">대진표</h3><details class="fair2"><summary>골고루 짜였는지 확인하기</summary>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
   $('#rWarn').innerHTML=!m.eng&&(R.role==='host'||R.role==='co')&&!(R.cfg&&R.cfg.per)?'<p class="oldn">예전 규칙으로 짠 대진이에요. 아래 <b>다시 짜기</b>를 누르면 혼복·동성이 사람마다 고르게 새로 짜요.</p>':'';
@@ -1277,10 +1278,18 @@ function renderResult(){
   $('#stats').innerHTML=Object.keys(P).sort((a,b)=>R.plays[b]-R.plays[a]).map(id=>`<div class="st"><span>${esc(P[id].name)}</span><div class="bar"><i style="width:${R.plays[id]/mx*100}%"></i></div><em>${R.plays[id]}게임 · 휴식 ${R.rests[id]}</em></div>`).join('');
   renderStand();
 }
-function typeTable(){if(!R||R.meta.sport==='single'||R.meta.format==='pair')return '';const P=R.ps,t={};Object.keys(P).forEach(id=>t[id]={g:0,x:0,s:0,f:0,S:0});
-  R.rounds.forEach(rd=>rd.games.forEach(g=>[...g.A,...g.B].forEach(id=>{const o=t[id];if(!o)return;o.g++;if(g.type==='XD')o.x++;else if(g.type==='WD'||g.type==='MD')o.s++;else if(isS(g.type))o.S++;else o.f++})));
-  const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S);
-  return `<table class="ttab"><thead><tr><th></th><th>게임</th><th>혼복</th><th>여복·남복</th>${hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}</tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td><td>${o.x}</td><td>${o.s}</td>${hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}</tr>`}).join('')}</tbody></table>`}
+function typeTable(){if(!R)return '';const P=R.ps,t={},nop=R.meta.format==='pair'||R.meta.sport==='single',mixT=!nop;Object.keys(P).forEach(id=>t[id]={g:0,x:0,s:0,f:0,S:0,pt:{},op:{},rr:0});
+  R.rounds.forEach(rd=>rd.games.forEach(g=>{const sides=[g.A,g.B];sides.forEach((S1,si)=>S1.forEach(id=>{const o=t[id];if(!o)return;o.g++;if(g.type==='XD')o.x++;else if(g.type==='WD'||g.type==='MD')o.s++;else if(isS(g.type))o.S++;else o.f++;
+    S1.forEach(q=>{if(q!==id)o.pt[q]=(o.pt[q]||0)+1});sides[1-si].forEach(q=>o.op[q]=(o.op[q]||0)+1)}))}));
+  for(let r=1;r<R.rounds.length;r++)R.rounds[r].rest.forEach(id=>{if(R.rounds[r-1].rest.includes(id)&&t[id])t[id].rr++});
+  const rep=m=>Object.values(m).reduce((a,c)=>a+Math.max(0,c-1),0),who=m=>Object.entries(m).filter(([,c])=>c>1).map(([q,c])=>`${P[q]?P[q].name:'?'} ${c}번`).join(', ');
+  const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S),showT=mixT&&R.meta.sport!=='single';
+  const cell=(n,id,k)=>n?`<td><button class="tcell" data-tw="${esc(id)}" data-tk="${k}">${n}</button></td>`:'<td class="z">0</td>';
+  TT=t;
+  return `<div class="ttwrap"><table class="ttab"><thead><tr><th></th><th>게임</th>${showT?'<th>혼복</th><th>여·남복</th>':''}${showT&&hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}<th>연속<br>쉼</th>${nop?'':'<th>같은<br>파트너</th>'}<th>같은<br>상대</th></tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td>${showT?`<td>${o.x}</td><td>${o.s}</td>`:''}${showT&&hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}${o.rr?`<td class="hl">${o.rr}</td>`:'<td class="z">0</td>'}${nop?'':cell(rep(o.pt),id,'pt')}${cell(rep(o.op),id,'op')}</tr>`}).join('')}</tbody></table></div><p class="tnote">같은 파트너·상대 숫자를 누르면 누구와 또 만났는지 보여요.</p>`}
+let TT={};
+document.addEventListener('click',e=>{const b=e.target.closest('.tcell');if(!b)return;const o=TT[b.dataset.tw];if(!o||!R)return;const m=b.dataset.tk==='pt'?o.pt:o.op,P=R.ps;
+  toast(`${P[b.dataset.tw].name}: ${b.dataset.tk==='pt'?'같은 파트너':'같은 상대'} ${Object.entries(m).filter(([,c])=>c>1).map(([q,c])=>`${P[q]?P[q].name:'?'} ${c}번`).join(', ')}`)});
 const gxc=g=>g==='F'?'<i class="gx gF" aria-label="여">여</i>':g==='M'?'<i class="gx gM" aria-label="남">남</i>':'';
 const ppl=(id,sz=18)=>{const P=R.ps;return `<div class="p">${avF(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
 function matchCard(g,ri){
@@ -1688,7 +1697,7 @@ function srcPick(pre,list){
 /* 처음 참여할 때 한 번: 선수 명단에서 나 고르기. 나중엔 멤버 창에서 바꾼다 */
 async function pickMe(){const did=R.did,P=R.ps;const ms=await loadNames(did),linked=Object.fromEntries(ms.filter(x=>x.playerId&&x.id!==ME).map(x=>[x.playerId,1]));
   const ps=Object.values(P).sort((a,b)=>a.name.localeCompare(b.name));
-  modal(`<h3>참여했어요. 명단에서 나를 골라 주세요</h3><p class="mut s">내 경기가 표시되고 점수를 넣기 쉬워져요. 나중에 멤버 창에서 바꿀 수 있어요.</p><div class="mepick">${ps.map(p=>`<button data-me="${esc(p.id)}"${linked[p.id]?' disabled':''}>${av(p,22)}<span>${esc(p.name)}</span>${linked[p.id]?'<small>연결됨</small>':''}</button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="mClose">명단에 없어요</button></div>`);
+  modal(`<h3>명단에서 나를 골라 주세요</h3><p class="mepd">내 경기가 표시돼요. 나중에 멤버 창에서 바꿀 수 있어요.</p><div class="mepick">${ps.map(p=>`<button data-me="${esc(p.id)}"${linked[p.id]?' disabled':''}>${avF(p,22)}<span>${esc(p.name)}</span>${linked[p.id]?'<small>연결됨</small>':''}</button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="mClose">명단에 없어요</button></div>`);
   $('#mClose').onclick=closeModal;
   $('#mdBox').querySelectorAll('[data-me]').forEach(b=>b.onclick=async()=>{const v=b.dataset.me;try{const w=FS.writeBatch(DB);w.update(D(`brackets/${did}/players/${v}`),{linkedUid:ME});w.update(D(`brackets/${did}/members/${ME}`),{playerId:v});await w.commit();R.pid=v;closeModal();renderResult();toast(`${P[v].name}(으)로 연결했어요`)}catch(e){console.error(e);toast('연결하지 못했어요. 멤버 창에서 다시 골라 주세요')}})}
 
