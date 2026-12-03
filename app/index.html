@@ -1106,7 +1106,8 @@ $('#slist').addEventListener('click',e=>{const m=e.target.closest('[data-more]')
   const b=e.target.closest('#sortSeg button');if(!b)return;SORT=b.dataset.v;try{localStorage.setItem('tbSort',SORT)}catch(x){}renderHome()});
 $('#joinBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}joinDialog()});
 $('#newBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}S.step=0;S.editing=null;
-  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
+  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';
+  {const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/30)*30,hm=x=>pad(Math.floor(x/60)%24)+':'+pad(x%60);if(m>=1440)n.setDate(n.getDate()+1);S.date=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());S.start=hm(m%1440);S.end=hm((m+120)%1440)}/* 지금 기준: 시작은 30분 단위로 올림, 2시간 */S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
 $('#bEdit').addEventListener('click',()=>{if(R.cfg)Object.assign(S,mig(structuredClone(R.cfg)));S.editing=R.id;S.sample=false;S.step=0;save();renderSettings();renderFmt();renderScale();renderStep();location.hash='setup'});
 const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);S={...S,...c};try{return generate()}finally{S=keep}};
 const done=async r=>{const keepCloud=R&&R.did&&(r.again||S.editing===R.id);
