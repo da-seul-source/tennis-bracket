@@ -17,7 +17,7 @@ const res = await p.evaluate(() => {
   ];
   for(const set of sets){si++;for(let r=0;r<20;r++){
     S.players=set.map(x=>mkP(...x));S.scale='ntrp';S.sport='double';S.partner='rotate';S.score='none';S.format='rot';S.mode='balance';S.courts=2;S.courtNames=['1','2'];
-    S.start='19:00';S.end='22:00';S.warm=0;S.clean=0;S.counts={WD:0,XD:0,MD:0,ANY:12,PAIR:0,SW:0,SM:0,S:0};sumG();buildPlan();
+    S.start='19:00';S.end='22:00';S.warm=0;S.clean=0;S.counts={WD:0,XD:0,MD:0,SD:0,ANY:0,AUTO:12,PAIR:0,SW:0,SM:0,S:0};sumG();buildPlan();S.per=true;S.plan=S.plan.map(()=>({type:'ANY',mode:''}));
     const R0=generate();out.runs++;const cnt={};
     R0.rounds.forEach(rd=>rd.games.forEach(g=>{out.games[si]++;const A=g.A.map(id=>R0.ps[id]),B=g.B.map(id=>R0.ps[id]);
       const gs=X=>X.map(q=>q.g).sort().join('');if((gs(A)==='MM'&&gs(B)==='FF')||(gs(A)==='FF'&&gs(B)==='MM'))out.mmff[si]++;
