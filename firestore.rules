@@ -108,8 +108,7 @@ service cloud.firestore {
           && d.status in ['ready', 'live', 'done']
           && d.ownerUid is string
           && d.settings is map
-          && optTime(d.deletedAt)
-          && (!('src' in d) || isStr(d.src, 64));
+          && optTime(d.deletedAt);
       }
 
       allow get: if canRead(b);
@@ -153,8 +152,9 @@ service cloud.firestore {
       // ---------------- 멤버십 ----------------
       match /members/{memberId} {
         function validMember(d) {
-          return d.keys().hasOnly(['uid', 'role', 'displayName', 'photoURL', 'joinedAt', 'coAt', 'playerId', 'viaCode'])
+          return d.keys().hasOnly(['uid', 'role', 'displayName', 'photoURL', 'joinedAt', 'coAt', 'playerId', 'viaCode', 'src'])
             && d.uid == memberId
+            && (!('src' in d) || d.src == null || isStr(d.src, 64))
             && d.role in ['host', 'co', 'player', 'viewer']
             && isStr(d.displayName, 60);
         }
@@ -214,6 +214,11 @@ service cloud.firestore {
           && request.resource.data.role == 'host'
           && !exists(memberPath(b, get(bracketPath(b)).data.ownerUid))
           && getAfter(bracketPath(b)).data.ownerUid == uid();
+
+        // 본인: 내 캘린더 일정 연결(src)만 바꾸기 — 관전자도 가능
+        allow update: if memberId == uid() && isAccount()
+          && changed().hasOnly(['src'])
+          && (request.resource.data.src == null || isStr(request.resource.data.src, 64));
 
         // 본인: 표시 이름·사진 갱신, "이게 나예요" 선수 연결/해제 (관전자는 연결 불가)
         allow update: if memberId == uid() && isAccount()

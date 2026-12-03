@@ -1200,7 +1200,7 @@ $('#bEdit').addEventListener('click',()=>{if(R.cfg)Object.assign(S,mig(structure
 const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);c.per=!!c.per;S={...S,...c};try{if(!S.per){S.plan=[];sumG();buildPlan()}return generate()}finally{S=keep}};
 const done=async r=>{const keepCloud=R&&R.did&&(r.again||S.editing===R.id);
   if(keepCloud){const k={did:R.did,role:R.role,status:R.status,owner:R.owner,codes:R.codes,pid:R.pid};r.id=R.id;S.editing=null;save();delete r.again;R=Object.assign(r,k);await pushCloud({clearScores:true})}
-  else if(CLOUD&&!GUEST){delete r.again;S.editing=null;save();try{const did=await createCloud(r);await openCloud(did);loadHome()}catch(e){R=r;saveR();toast('공유 저장에 실패해서 이 기기에만 저장했어요')}}
+  else if(CLOUD&&!GUEST){delete r.again;S.editing=null;save();try{const did=await createCloud(r);if(S.src){await linkSrc(did,S.src);S.src='';save()}await openCloud(did);loadHome()}catch(e){R=r;saveR();toast('공유 저장에 실패해서 이 기기에만 저장했어요')}}
   else{if(r.again&&R&&R.id)r.id=R.id;else if(S.editing){r.id=S.editing;S.editing=null;save()}delete r.again;R=r;saveR()}
   renderResult();if(location.hash!=='#bracket')location.hash='bracket';else showTab();window.scrollTo(0,0)};
 // 대진 짜기를 두 번 눌러도 대진이 두 개 생기지 않게: 저장이 끝날 때까지 잠근다
@@ -1562,7 +1562,7 @@ async function names(){} // 멤버 이름은 대진을 열 때 members 에서 �
 const nm=id=>id===ME?'나':(NAMES[id]||'멤버');
 const myName=()=>((USER&&(USER.displayName||(USER.email||'').split('@')[0]))||'멤버').slice(0,60);
 const packR=r=>{const o=structuredClone(r);['did','role','status','owner','codes','links','pid','upd','gen'].forEach(k=>delete o[k]);o.rounds.forEach(x=>x.games.forEach(g=>{g.sa='';g.sb='';delete g.by;delete g.at;delete g.ver}));return JSON.stringify(o)};
-const metaOf=r=>({title:String(r.meta.title||'테니스').slice(0,60),date:String(r.meta.date||'').slice(0,10),start:r.meta.start||'',end:r.meta.end||'',location:r.meta.loc||'',...(r.meta.src?{src:String(r.meta.src).slice(0,64)}:{})});
+const metaOf=r=>({title:String(r.meta.title||'테니스').slice(0,60),date:String(r.meta.date||'').slice(0,10),start:r.meta.start||'',end:r.meta.end||'',location:r.meta.loc||''});
 const setOf=r=>({sport:r.meta.sport||'',format:r.meta.format||'',score:r.meta.score||'',partner:r.meta.partner||''});
 const gid=n=>`${R.gen||1}_${n}`;
 function applyGS(){if(!R)return;R.rounds.forEach(x=>x.games.forEach(g=>{const s=GS[g.n];if(s){g.sa=s.sa;g.sb=s.sb;g.by=s.by;g.at=s.at;g.ver=s.ver}else{g.sa='';g.sb='';delete g.by;delete g.at;g.ver=0}}))}
@@ -1634,7 +1634,7 @@ async function loadHome(){if(!CLOUD||GUEST)return renderHome();
   const out=[];
   try{const s=await FS.getDocs(FS.query(FS.collectionGroup(DB,'members'),FS.where('uid','==',ME)));
     await Promise.all(s.docs.map(async x=>{const did=x.ref.parent.parent.id,m=x.data(),d=await fget('brackets/'+did);if(!d||d.deletedAt)return;
-      let t=0;try{JSON.parse(d.layout).rounds.forEach(r=>t+=r.games.length)}catch(e){}out.push({did,src:d.src||'',role:m.role,status:d.status||'live',t,title:d.title,date:d.date,start:d.start,end:d.end,loc:d.location,upd:msOf(d.updatedAt)||msOf(d.createdAt)||0})}))}catch(e){console.error(e)}
+      let t=0;try{JSON.parse(d.layout).rounds.forEach(r=>t+=r.games.length)}catch(e){}out.push({did,src:m.src||srcLocal()[did]||'',role:m.role,status:d.status||'live',t,title:d.title,date:d.date,start:d.start,end:d.end,loc:d.location,upd:msOf(d.updatedAt)||msOf(d.createdAt)||0})}))}catch(e){console.error(e)}
   CL=out;renderHome()}
 let SORT=(()=>{try{return localStorage.getItem('tbSort')||'date'}catch(e){return 'date'}})();
 const sortCL=()=>CL.sort(SORT==='upd'?(a,b)=>b.upd-a.upd:(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.start||'').localeCompare(a.start||'')||b.upd-a.upd);
@@ -1667,6 +1667,17 @@ function joinDialog(pre){
       if(await openCloud(iv.bracketId)){location.hash='bracket';showTab();loadHome();if(m)toast('대진으로 들어왔어요');else if(iv.role!=='viewer'&&!R.pid)pickMe();else toast('참여했어요')}}catch(e){$('#jInfo').innerHTML='<p class="warn">참여하지 못했어요. 초대가 멈췄거나 기간이 지났을 수 있어요.</p>'}}};
   $('#jGo').onclick=check;if(pre)check()}
 let PENDING_JOIN=null;
+/* 캘린더 일정 연결: 사람마다 따로 저장 (내 멤버 문서 src + 이 기기 보관) */
+const srcLocal=()=>{try{return JSON.parse(localStorage.getItem('tbkSrc')||'{}')}catch(e){return {}}};
+const srcSave=o=>{try{localStorage.setItem('tbkSrc',JSON.stringify(o))}catch(e){}};
+async function linkSrc(did,src){const o=srcLocal();for(const k in o)if(o[k]===src)delete o[k];o[did]=src;srcSave(o);
+  for(const c of CL)if(c.src===src&&c.did!==did){c.src='';try{await FS.updateDoc(D(`brackets/${c.did}/members/${ME}`),{src:null})}catch(e){}}
+  const c=CL.find(x=>x.did===did);if(c)c.src=src;try{await FS.updateDoc(D(`brackets/${did}/members/${ME}`),{src})}catch(e){console.warn('src 저장은 이 기기에만',e)}}
+async function unlinkSrc(did){const o=srcLocal();delete o[did];srcSave(o);const c=CL.find(x=>x.did===did);if(c)c.src='';try{await FS.updateDoc(D(`brackets/${did}/members/${ME}`),{src:null})}catch(e){}}
+function srcPick(pre,list){
+  modal(`<h3>이 일정의 대진인가요?</h3><p class="mut s">${esc(wd(pre.date))}에 내가 들어가 있는 대진이에요. 고르면 다음부터 캘린더에서 바로 열려요.</p><div class="sheetb">${list.map(c=>`<button data-sp="${esc(c.did)}"><span>${esc(c.title)}</span><small>${esc(c.start||'')}–${esc(c.end||'')}${c.loc?' · '+esc(c.loc):''} · ${ROLE[c.role]||''}</small></button>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:12px"><button id="mClose">닫기</button><button class="pri" id="spNew">새로 짜기</button></div>`);
+  $('#mClose').onclick=closeModal;$('#spNew').onclick=()=>{closeModal();applyPrefill(pre)};
+  $('#mdBox').querySelectorAll('[data-sp]').forEach(b=>b.onclick=async()=>{const did=b.dataset.sp;closeModal();await linkSrc(did,pre.src);if(await openCloud(did)){location.hash='bracket';showTab();toast('캘린더 일정과 연결했어요')}})}
 /* 처음 참여할 때 한 번: 선수 명단에서 나 고르기. 나중엔 멤버 창에서 바꾼다 */
 async function pickMe(){const did=R.did,P=R.ps;const ms=await loadNames(did),linked=Object.fromEntries(ms.filter(x=>x.playerId&&x.id!==ME).map(x=>[x.playerId,1]));
   const ps=Object.values(P).sort((a,b)=>a.name.localeCompare(b.name));
@@ -1704,6 +1715,7 @@ async function membersSheet(){
     <p class="lbl">멤버</p><div class="mlist">${ms.map(row).join('')}</div>
     <details class="more" style="margin-top:8px"><summary>역할마다 할 수 있는 것</summary><ul class="rolel"><li><b>주최자</b>대진을 만든 사람. 다시 짜기·삭제, 역할 바꾸기, 주최자 넘기기</li><li><b>운영자</b>주최자를 돕는 사람. 다시 짜기, 초대 링크 관리, 참가자↔관전자 바꾸기, 끝난 경기 점수 수정</li><li><b>참가자</b>점수를 넣고 고쳐요</li><li><b>관전자</b>일정과 결과를 봐요. 친구 초대는 할 수 있어요</li></ul></details>
     ${R.role!=='viewer'?`<p class="lbl">이게 나예요</p><select id="pidSel"><option value="">선수 명단에서 내 이름 고르기</option>${Object.values(P).map(p=>`<option value="${esc(p.id)}"${R.pid===p.id?' selected':''}${linked[p.id]&&linked[p.id]!==ME?' disabled':''}>${esc(p.name)}${linked[p.id]&&linked[p.id]!==ME?' (연결됨)':''}</option>`).join('')}</select>`:''}
+    ${(CL.find(c=>c.did===did)||{}).src?`<p class="lbl">캘린더</p><button id="srcOff" style="width:100%">캘린더 일정 연결 끊기</button>`:''}
     ${adm?`<p class="lbl">대진 상태</p><button id="stBtn" style="width:100%">${R.status==='done'?'다시 진행 중으로':'경기 끝내기 (이후 점수는 운영진만 수정)'}</button>`:''}
     <div class="row" style="justify-content:space-between;margin-top:16px">${host?'<button class="ghost" id="delBtn" style="color:#b45309">대진 삭제</button>':'<button class="ghost" id="leaveBtn">이 대진에서 나가기</button>'}<button id="mClose">닫기</button></div>`);
   const fail=e=>{console.error(e);toast('하지 못했어요. 권한을 확인해 주세요')};
@@ -1720,6 +1732,7 @@ async function membersSheet(){
     membersSheet()});
   $('#pidSel')&&($('#pidSel').onchange=async e=>{const v=e.target.value;if(v&&linked[v]&&linked[v]!==ME){toast('이미 다른 계정과 연결된 이름이에요');return}
     try{const w=FS.writeBatch(DB);if(R.pid&&R.pid!==v)w.update(D(`brackets/${did}/players/${R.pid}`),{linkedUid:null});if(v)w.update(D(`brackets/${did}/players/${v}`),{linkedUid:ME});w.update(D(`brackets/${did}/members/${ME}`),{playerId:v||null});await w.commit();R.pid=v;toast(v?`${R.ps[v].name}(으)로 연결했어요`:'연결을 풀었어요')}catch(err){fail(err)}});
+  $('#srcOff')&&($('#srcOff').onclick=async()=>{await unlinkSrc(did);toast('캘린더 일정 연결을 끊었어요');membersSheet()});
   $('#stBtn')&&($('#stBtn').onclick=async()=>{const st=R.status==='done'?'live':'done';try{await FS.updateDoc(D('brackets/'+did),{status:st,updatedAt:TS(),updatedBy:ME});R.status=st;renderResult();toast(st==='done'?'경기를 끝냈어요':'다시 진행 중이에요');membersSheet()}catch(e){fail(e)}});
   $('#leaveBtn')&&($('#leaveBtn').onclick=()=>{modal(`<h3>이 대진에서 나갈까요?</h3><p>입력한 점수는 남아요. 다시 들어오려면 초대 링크가 필요해요.</p><div class="row" style="justify-content:flex-end"><button id="mClose">취소</button><button class="pri" id="mOk">나가기</button></div>`);$('#mClose').onclick=closeModal;
     $('#mOk').onclick=async()=>{unsub();try{await FS.deleteDoc(D(`brackets/${did}/members/${ME}`))}catch(e){return fail(e)}R=null;closeModal();location.hash='home';loadHome();renderResult();toast('대진에서 나왔어요')}});
@@ -1765,7 +1778,9 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
     {let pre=null;try{pre=JSON.parse(localStorage.getItem('tbkNew')||'null')}catch(e){}
       if(pre&&Date.now()-pre.t>3600e3){try{localStorage.removeItem('tbkNew')}catch(e){}pre=null}
       if(pre){if(!u){needLogin();return}try{localStorage.removeItem('tbkNew')}catch(e){}
-        const hit=pre.src&&CL.find(c=>c.src===pre.src);if(hit&&await openCloud(hit.did)){location.hash='bracket';showTab();return}
+        const okSrc=/^[A-Za-z0-9:_-]{1,64}$/.test(pre.src||'');
+        const hit=okSrc&&CL.find(c=>c.src===pre.src);if(hit&&await openCloud(hit.did)){location.hash='bracket';showTab();return}
+        const same=okSrc&&pre.date?CL.filter(c=>c.date===pre.date):[];if(same.length){location.hash='home';showTab();srcPick(pre,same);return}
         applyPrefill(pre);return}}
     if(PENDING_JOIN){const c=PENDING_JOIN;if(u){PENDING_JOIN=null;history.replaceState(null,'',location.pathname+'#home');location.hash='home';showTab()}joinDialog(c);return}
     if(u&&first){first=false;let last=null;try{last=localStorage.getItem('tbk1d')}catch(e){}

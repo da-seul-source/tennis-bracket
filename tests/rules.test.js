@@ -110,6 +110,13 @@ describe('대진 만들기 · 읽기', () => {
       await assertFails(getDocs(collection(D[k], `brackets/${B}/matches`)));
     }
   });
+  test('캘린더 일정 연결(src): 본인 멤버 문서에만, 64자 이하로 넣고 뺀다', async () => {
+    for (const k of ['host', 'pl', 'vw']) await assertSucceeds(updateDoc(doc(D[k], `brackets/${B}/members/${k}`), { src: 'tc:Abc_12-3' }));
+    await assertSucceeds(updateDoc(doc(D.pl, `brackets/${B}/members/pl`), { src: null }));
+    await assertFails(updateDoc(doc(D.pl, `brackets/${B}/members/pl2`), { src: 'tc:x' }));
+    await assertFails(updateDoc(doc(D.pl, `brackets/${B}/members/pl`), { src: 'x'.repeat(65) }));
+    await assertFails(updateDoc(doc(D.pl, `brackets/${B}/members/pl`), { src: 'tc:x', role: 'co' }));
+  });
   test('대진 목록 전체 조회는 막혀 있다', async () => {
     await assertFails(getDocs(collection(D.host, 'brackets')));
   });
