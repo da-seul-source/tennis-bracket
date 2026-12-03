@@ -20,6 +20,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Pages 소스가 '브랜치'로 되어 있으면 GitHub가 README를 사이트로 따로 배포해요.
+      # 그 배포가 끝난 뒤에 앱을 올려야 앱이 보이니까, 끝날 때까지 기다려요.
+      - name: 브랜치 자동 배포가 끝날 때까지 대기
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sleep 20
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs?per_page=10" --jq '[.workflow_runs[]|select(.path|startswith("dynamic/pages"))|select(.status!="completed")]|length')
+            [ "$n" = "0" ] && break; sleep 10
+          done
       - run: cp firestore.rules app/firestore.rules   # rules.html 복사 페이지용
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
