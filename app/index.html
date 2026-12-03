@@ -461,6 +461,7 @@ body.editing #rDock{display:none!important}
 #editBar{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--p600);color:#fff;font-size:var(--fs-m)}#editBar[hidden]{display:none}#editBar button{height:34px;padding:0 14px;background:#fff;color:var(--p800);border:0;font-weight:700;border-radius:10px}
 .ct.edit .p{border:1px dashed var(--p400,#8ea0ee);border-radius:8px;padding:0 6px;cursor:pointer}
 .swl{display:grid;gap:6px;max-height:55vh;overflow:auto}.swl button{display:flex;align-items:center;gap:8px;justify-content:flex-start;height:auto;min-height:44px;padding:8px 10px;font-weight:500}.swl small{margin-left:auto;color:var(--mut);font-size:var(--fs-xs)}.swl .lbl3{font-size:var(--fs-xs);color:var(--mut);margin:6px 2px 0}
+.ntc{background:#fff8e6;border:1px solid #f3dfae;border-radius:14px;padding:10px 14px;margin:6px 0 4px}.nth{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:#9a6b12}.nth b{font-size:var(--fs-s);color:#8a5a00}.nth .sm{margin-left:auto;height:28px;padding:0 10px}.ntc p{margin:4px 0 0;font-size:var(--fs-b);color:var(--ink);white-space:pre-wrap;word-break:break-word}.ntadd{width:100%;height:40px;margin:6px 0 0;border:1px dashed var(--line);background:transparent;color:var(--mut);font-weight:500;border-radius:12px}
 .sech{font-size:var(--fs-l);font-weight:700;color:var(--ink);margin:18px 2px 8px}#sum .sech:first-child{margin-top:4px}.fair2 summary{list-style:none}.fair2 summary::-webkit-details-marker{display:none}.fair2 summary{justify-content:space-between}.fair2 summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 8px}.fair2[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .fair2{margin:0 2px 4px;background:var(--card);border-radius:12px;padding:2px 12px;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
 #rDock .ghost{color:var(--p800)}
@@ -649,6 +650,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
 <section class="panel" id="p-bracket">
   <div id="emptyB" class="empty"><p>아직 대진이 없어요.</p><a class="btn pri" href="#home">내 대진 보기</a></div>
   <div id="result">
+    <div id="notice"></div>
     <div class="sum" id="sum"></div>
     <div id="teamsBox"></div>
     <div id="rWarn"></div>
@@ -1286,6 +1288,7 @@ function renderResult(){
   const m=R.meta,P=R.ps;
   const fr=R.fair,nop=m.format==='pair'||m.format==='single';
   const ids=Object.keys(P),nF=ids.filter(id=>P[id].g==='F').length,nM=ids.filter(id=>P[id].g==='M').length,cN=m.courtNames.length;
+  renderNotice();
   $('#sum').innerHTML=`<h3 class="sech">경기 일정</h3><dl class="kv"><div class="w"><dt>테니스장</dt><dd>${esc(m.loc||'정하지 않음')}</dd></div><div><dt>코트</dt><dd>${cN}코트 · ${esc(m.courtNames.map(cs).join(', '))}</dd></div><div><dt>인원</dt><dd>${ids.length}명${nF||nM?` · 여 ${nF} 남 ${nM}`:''}</dd></div></dl>
     <h3 class="sech">게임 정보</h3><dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>1인당</dt><dd>${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
     ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}`;
@@ -1371,6 +1374,18 @@ async function saveEdit(games){if(!R.did)return saveR();await pushCloud();
   toast(`${games.map(g=>g.n+'게임').join(', ')}을 고쳤어요`)}
 
 addEventListener('hashchange',()=>{if(EDIT&&location.hash!=='#bracket')exitEdit(true)});
+/* ---------- 공지: 주최자·운영자가 쓰고 모두가 본다 ---------- */
+function renderNotice(){const el=$('#notice');if(!el)return;const n=R&&R.notice&&R.notice.text,adm=R&&R.did&&isAdm()&&R.role!=='guest';
+  if(!n){el.innerHTML=adm?'<button class="ntadd" id="ntAdd">+ 공지 쓰기</button>':'';}
+  else{const t=R.notice.at&&R.notice.at.toMillis?new Date(R.notice.at.toMillis()):null;
+    el.innerHTML=`<div class="ntc"><div class="nth"><b>공지</b><span>${esc(nm(R.notice.by)||'')}${t?` · ${t.getMonth()+1}/${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())}`:''}</span>${adm?'<button class="sm ghost" id="ntEdit">고치기</button>':''}</div><p>${esc(n)}</p></div>`}
+  const o=$('#ntAdd')||$('#ntEdit');if(o)o.onclick=noticeSheet}
+function noticeSheet(){const cur=(R.notice&&R.notice.text)||'';
+  modal(`<h3>공지</h3><p class="mepd">경기 일정 맨 위에 보여요. 참가자·관전자 모두 봐요.</p><textarea id="ntIn" maxlength="300" style="min-height:120px" placeholder="예) 2번 코트는 3시까지만 써요">${esc(cur)}</textarea><div class="row" style="justify-content:space-between;margin-top:12px">${cur?'<button class="ghost" id="ntDel" style="color:#b45309">지우기</button>':'<span></span>'}<div class="row" style="gap:8px"><button id="mClose">닫기</button><button class="pri" id="ntSave">올리기</button></div></div>`);
+  $('#mClose').onclick=closeModal;
+  const put=async v=>{try{await FS.updateDoc(D('brackets/'+R.did),{notice:v,updatedAt:TS(),updatedBy:ME});R.notice=v?{...v,at:{toMillis:()=>Date.now()}}:null;closeModal();renderNotice();toast(v?'공지를 올렸어요':'공지를 지웠어요')}catch(e){console.error(e);toast('올리지 못했어요. 운영진만 쓸 수 있어요')}};
+  $('#ntSave').onclick=()=>{const t=$('#ntIn').value.trim().slice(0,300);put(t?{text:t,by:ME,at:TS()}:null)};
+  if($('#ntDel'))$('#ntDel').onclick=()=>put(null)}
 /* ---------- standings ---------- */
 function standings(){
   const P=R.ps,m=R.meta,ind={};Object.keys(P).forEach(id=>ind[id]={id,w:0,l:0,d:0,f:0,a:0,g:0});
@@ -1682,7 +1697,7 @@ async function openCloud(did,{quiet}={}){
   // 주최자 자동 승계: 주최자 멤버십이 사라졌으면 가장 먼저 지정된 운영자가 이어받는다
   if(!GUEST&&!ms.find(x=>x.id===d.ownerUid)){const co=ms.filter(x=>x.role==='co').sort((a,b)=>msOf(a.coAt||a.joinedAt)-msOf(b.coAt||b.joinedAt))[0];
     if(co&&co.id===ME){try{const w=FS.writeBatch(DB);w.update(D(`brackets/${did}/members/${ME}`),{role:'host'});w.update(D('brackets/'+did),{ownerUid:ME,updatedAt:TS(),updatedBy:ME});await w.commit();m={...m,role:'host'};d.ownerUid=ME;toast('주최자가 없어서 내가 주최자가 됐어요')}catch(e){}}}
-  unsub();LAYOUT=d.layout;R=JSON.parse(d.layout);Object.assign(R,{did,role:m.role,status:d.status||'live',owner:d.ownerUid,gen:d.gen||1,pid:m.playerId||'',upd:msOf(d.updatedAt)});
+  unsub();LAYOUT=d.layout;R=JSON.parse(d.layout);Object.assign(R,{did,role:m.role,status:d.status||'live',owner:d.ownerUid,gen:d.gen||1,pid:m.playerId||'',upd:msOf(d.updatedAt),notice:d.notice||null});
   await loadLinks();
   GS={};try{(await FS.getDocs(C(`brackets/${did}/matches`))).docs.forEach(x=>{if(x.id.startsWith(R.gen+'_')){const v=x.data();GS[v.n]=gsOf(v)}})}catch(e){}
   applyGS();
@@ -1691,8 +1706,8 @@ async function openCloud(did,{quiet}={}){
   UNS.push(FS.onSnapshot(C(`brackets/${did}/matches`),s=>{if(!R||R.did!==did)return;GS={};s.docs.forEach(x=>{if(x.id.startsWith(R.gen+'_')){const v=x.data();GS[v.n]=gsOf(v)}});applyGS();renderResult()},()=>{}));
   UNS.push(FS.onSnapshot(D('brackets/'+did),s=>{if(!R||R.did!==did)return;const x=s.exists()?s.data():null;if(!x||x.deletedAt)return gone(GUEST?'공개 보기가 끝났어요':'대진이 지워졌어요');
     if(GUEST)FS.getDocFromServer(D('brackets/'+did)).catch(()=>gone('공개 보기가 꺼졌거나 링크가 바뀌었어요'));
-    R.status=x.status||'live';R.owner=x.ownerUid;
-    if(x.layout!==LAYOUT||(x.gen||1)!==R.gen){const sameGen=(x.gen||1)===R.gen,old=sameGen?sig(R):null;LAYOUT=x.layout;const keep={did,role:R.role,status:R.status,owner:R.owner,codes:R.codes,links:R.links,pid:R.pid,gen:x.gen||1,upd:msOf(x.updatedAt)};R=Object.assign(JSON.parse(x.layout),keep);applyGS();if(old){const nw=sig(R),ch=Object.keys(nw).filter(k=>nw[k]!==old[k]).map(Number);if(ch.length){FLASH=new Set(ch);FLASHT=Date.now()+2500;if(x.updatedBy&&x.updatedBy!==ME)toast(`${nm(x.updatedBy)}님이 ${ch.map(n=>n+'게임').join(', ')}을 고쳤어요`)}}}
+    R.status=x.status||'live';R.owner=x.ownerUid;{const was=R.notice&&R.notice.text,nw=x.notice&&x.notice.text;R.notice=x.notice||null;if(nw&&nw!==was&&x.notice.by!==ME)toast('새 공지가 있어요')}
+    if(x.layout!==LAYOUT||(x.gen||1)!==R.gen){const sameGen=(x.gen||1)===R.gen,old=sameGen?sig(R):null;LAYOUT=x.layout;const keep={did,role:R.role,status:R.status,owner:R.owner,codes:R.codes,links:R.links,pid:R.pid,notice:R.notice,gen:x.gen||1,upd:msOf(x.updatedAt)};R=Object.assign(JSON.parse(x.layout),keep);applyGS();if(old){const nw=sig(R),ch=Object.keys(nw).filter(k=>nw[k]!==old[k]).map(Number);if(ch.length){FLASH=new Set(ch);FLASHT=Date.now()+2500;if(x.updatedBy&&x.updatedBy!==ME)toast(`${nm(x.updatedBy)}님이 ${ch.map(n=>n+'게임').join(', ')}을 고쳤어요`)}}}
     renderResult();showTab()},()=>gone(GUEST?'공개 보기가 꺼졌거나 링크가 바뀌었어요':'이 대진을 더 볼 수 없어요')));
   if(!GUEST)UNS.push(FS.onSnapshot(C(`brackets/${did}/members`),s=>{s.docs.forEach(x=>NAMES[x.id]=x.data().displayName||'')},()=>{}));
   if(GUEST){const iv=setInterval(async()=>{if(!R||R.did!==did){clearInterval(iv);return}try{await FS.getDocFromServer(D('brackets/'+did))}catch(e){clearInterval(iv);gone('공개 보기가 꺼졌거나 링크가 바뀌었어요')}},15000);UNS.push(()=>clearInterval(iv))}
