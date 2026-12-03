@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -21,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp firestore.rules app/firestore.rules   # rules.html 복사 페이지용
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: app
       - id: deployment
