@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>테니스 대진</title>
+<title>대진표 메이커</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <meta name="theme-color" content="#5468c9">
-<meta name="apple-mobile-web-app-title" content="대진표">
-<meta name="application-name" content="대진표">
+<meta name="apple-mobile-web-app-title" content="대진메이커">
+<meta name="application-name" content="대진표 메이커">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전 확인: 배포할 때 BUILD 값과 version.txt 를 같은 커밋으로 채운다.
@@ -1244,7 +1244,7 @@ function showTab(){let h=location.hash.slice(1),t=TABS.includes(h)?h:'home';if((
   TABS.forEach(k=>$('#p-'+k).classList.toggle('on',k===t));
   document.querySelectorAll('#subtabs a').forEach(a=>a.setAttribute('aria-selected',a.dataset.tab===t));
   const ses=t==='bracket'||t==='rank';$('#subtabs').style.display=ses?'':'none';$('.top').classList.toggle('sub',t!=='home');
-  if(t==='home'){$('#topTitle').textContent='내 대진';$('#topSub').textContent='테니스 대진'}
+  if(t==='home'){$('#topTitle').textContent='내 대진';$('#topSub').textContent='대진표 메이커'}
   else if(t==='setup'){$('#topTitle').textContent=S.editing?'설정 바꿔 다시 짜기':'새 대진';$('#topSub').textContent=S.editing?'저장하면 이 대진을 새로 짜요':'방식부터 차례로 골라요'}
   else{$('#topTitle').innerHTML=esc(R.meta.title||'테니스')+(R.did&&ROLE[R.role]?`<em class="rchip r-${R.role}">${ROLE[R.role]}</em>`:'');$('#topSub').textContent=`${wd(R.meta.date)} ${R.meta.start}–${R.meta.end}${R.meta.loc?' · '+R.meta.loc:''}${R.status==='done'?' · 경기 끝남':''}`}
   renderTopAct(ses);
