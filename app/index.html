@@ -464,6 +464,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .sitem .tags i.st-soon{background:var(--p50,#eef2ff);color:var(--p800,#1b44ad)}.sitem .tags i.st-done{background:var(--soft);color:var(--mut)}
 button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec;border-color:#fed7c7}
 .sortb{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:var(--fs-s);color:var(--mut)}.sortb .seg button{height:30px;font-size:var(--fs-s)}
+.pl .nmi{height:30px;padding:0 8px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%}
+.lbl2{margin:14px 0 6px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
 .gnote{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .mbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;font-size:var(--fs-m);color:var(--mut)}.mbar b{color:var(--p800);font-weight:600}
 .mlist{display:grid;gap:2px}.mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.mrow>div{flex:1;min-width:0}.mrow b{display:block;font-weight:500;font-size:var(--fs-b)}.mrow small{color:var(--mut);font-size:var(--fs-s)}.mrow select{width:auto;height:36px;font-size:var(--fs-m)}
@@ -530,7 +532,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
         <label class="f">시작<input type="time" id="iStart" step="300"></label>
         <label class="f">종료<input type="time" id="iEnd" step="300"></label>
         <label class="f span2">테니스장<input id="iLoc" placeholder="예: 시민 테니스장"></label>
-        <div class="f span2 cfield"><span>코트 수</span><div class="cstep"><button type="button" data-cd="-1" aria-label="코트 줄이기">−</button><b><span id="cN">2</span>면</b><button type="button" data-cd="1" aria-label="코트 늘리기">+</button></div><small class="mut" id="cHint"></small></div>
+        <div class="f span2 cfield"><span>코트 수</span><div class="cstep" id="cStep"><button type="button" data-cd="-1" aria-label="코트 줄이기">−</button><b><span id="cN">2</span>면</b><button type="button" data-cd="1" aria-label="코트 늘리기">+</button></div><small class="mut" id="cHint"></small></div>
         <label class="f span2"><span>코트 번호 <span class="opt">(선택)</span></span><input id="iCourts" placeholder="비워 두면 1번 코트" inputmode="numeric"></label>
       </div>
     </section>
@@ -539,20 +541,16 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
   <div class="stp" data-s="people">
     <section class="card">
       <div class="ch"><h2>참가자</h2><span class="hint" id="pnote"></span></div>
-      <label class="f">실력 기준 (모임마다 하나만 골라요)</label>
+      <div class="cfield"><span>인원</span><div class="cstep" id="pStep"><button type="button" data-pd="-1" aria-label="한 명 줄이기">−</button><b><span id="pN">0</span>명</b><button type="button" data-pd="1" aria-label="한 명 늘리기">+</button></div><small class="mut" id="pHint"></small></div>
+      <p class="lbl2">실력 기준</p>
       <div class="seg wide" id="scaleSeg" style="margin-top:6px"><button data-v="ntrp">NTRP</button><button data-v="lv">레벨 1~10</button><button data-v="tier">3단계</button></div>
       <p class="legend" id="legend"></p>
-      <form id="addF" class="addrow">
-        <input id="aName" placeholder="예: 홍길동" maxlength="12" autocomplete="off" aria-label="이름">
-        <select id="aG" aria-label="성별"><option value="F">여</option><option value="M">남</option></select>
-        <select id="aSk" aria-label="실력"></select>
-        <button class="pri" type="submit">추가</button>
-      </form>
+
+      <div class="players" id="plist"></div>
       <details class="more"><summary>여러 명 한 번에 붙여넣기</summary>
         <textarea id="bulk" placeholder="한 줄에 한 명씩&#10;홍길동 남 3.0&#10;김영희 여 2.5&#10;이름만 적어도 돼요"></textarea>
         <button class="sm" id="bulkAdd">명단에 추가</button>
       </details>
-      <div class="players" id="plist"></div>
     </section>
   </div>
 
@@ -752,7 +750,7 @@ const skVal=p=>S.scale==='ntrp'?Number(p.ntrp).toFixed(1):S.scale==='tier'?Strin
 const skLabel=p=>S.scale==='ntrp'?'NTRP '+Number(p.ntrp).toFixed(1):'Lv'+p.lv;
 const norm=p=>S.scale==='ntrp'?(p.ntrp-1)/6*10:S.scale==='tier'?((p.tier||2)-1)*5:(p.lv-1)/9*10;
 const skAvg=ps=>{if(!ps.length)return '';const v=ps.reduce((a,p)=>a+(S.scale==='ntrp'?+p.ntrp:S.scale==='tier'?(p.tier||2):p.lv),0)/ps.length;return (S.scale==='ntrp'?'NTRP ':S.scale==='lv'?'Lv ':'')+v.toFixed(1)};
-function fillSk(){$('#aSk').innerHTML=skOpts().map(v=>`<option value="${v}"${v===(S.scale==='ntrp'?'2.5':S.scale==='tier'?'2':'5')?' selected':''}>${skName(v)}</option>`).join('');
+function fillSk(){if($('#aSk'))$('#aSk').innerHTML=skOpts().map(v=>`<option value="${v}"${v===(S.scale==='ntrp'?'2.5':S.scale==='tier'?'2':'5')?' selected':''}>${skName(v)}</option>`).join('');
   $('#legend').textContent=(S.scale==='tier'?'구력자 · 구찔이 · 테린이 중에서 골라요.':S.scale==='ntrp'?'NTRP 1.0~7.0':'레벨 1~10, 숫자가 클수록 잘 쳐요.')+' 캐릭터를 누르면 불참 처리돼요.'}
 function renderScale(){document.querySelectorAll('#scaleSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.scale));fillSk();renderPlayers()}
 function renderPlayers(){
@@ -760,14 +758,15 @@ function renderPlayers(){
   const ps=S.players,opts=skOpts();
   $('#plist').innerHTML=ps.map(p=>`<div class="pl${p.on?'':' off'}" data-id="${p.id}">
     <button class="avb" data-t="on" title="참석/불참" aria-label="${esc(p.name)} 참석/불참">${av(p,40)}</button>
-    <div><div class="nm">${esc(p.name)}</div><div class="meta">
+    <div><input class="nmi" data-t="name" value="${esc(p.name)}" placeholder="참가자 ${S.players.indexOf(p)+1}" maxlength="12" autocomplete="off" aria-label="이름"><div class="meta">
       <select data-t="g" aria-label="성별"><option value="F"${p.g==='F'?' selected':''}>여</option><option value="M"${p.g==='M'?' selected':''}>남</option>${p.g===''?'<option value="" selected>성별?</option>':''}</select>
       <select data-t="sk" aria-label="실력">${opts.map(v=>`<option value="${v}"${v===skVal(p)?' selected':''}>${skName(v)}</option>`).join('')}</select>
     </div></div>
-    <button class="x" data-t="del" aria-label="${esc(p.name)} 삭제">×</button></div>`).join('')||`<div class="emptyp">아직 참가자가 없어요. 위에서 이름을 넣어 주세요.${(S.lastPlayers||[]).length?`<br><button class="sm" id="loadLast">지난번 명단 불러오기 (${S.lastPlayers.length}명)</button>`:''}</div>`;
+    <button class="x" data-t="del" aria-label="${esc(p.name)} 삭제">×</button></div>`).join('')||`<div class="emptyp">위에서 인원을 정하면 입력 칸이 생겨요.${(S.lastPlayers||[]).length?`<br><button class="sm" id="loadLast">지난번 명단 불러오기 (${S.lastPlayers.length}명)</button>`:''}</div>`;
   const on=ps.filter(p=>p.on),f=on.filter(p=>p.g==='F').length,m=on.filter(p=>p.g==='M').length,u=on.length-f-m;
   const extra='';
   if(document.querySelector('.stp.on')?.dataset.s==='teams')renderTeams();
+  pHint();
   $('#pnote').textContent=`${S.sample?'예시 명단 · ':''}참석 ${on.length}명 · 여 ${f} 남 ${m}${u?` · 성별 미정 ${u}`:''}`+extra;
   renderReadout();
 }
@@ -778,8 +777,17 @@ $('#plist').addEventListener('click',e=>{
   if(b.dataset.t==='del'){const [gone]=S.players.splice(i,1);toast(`${gone.name} 삭제`,'되돌리기',()=>{S.players.splice(i,0,gone);save();renderPlayers()})}
   save();renderPlayers();
 });
+$('#plist').addEventListener('input',e=>{const s=e.target;if(s.dataset.t!=='name')return;const p=S.players.find(p=>p.id===s.closest('.pl').dataset.id);if(p){p.name=s.value.trim().slice(0,12);save();$('#dockTxt')&&renderReadout()}});
+$('#plist').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.dataset.t!=='name')return;e.preventDefault();const ins=[...document.querySelectorAll('#plist .nmi')],i=ins.indexOf(e.target);(ins[i+1]||e.target).focus()});
+const recP=()=>{const K=S.sport==='single'?2:4;return [S.courts*K,S.courts*K+2]};
+function pHint(){const [lo,hi]=recP();$('#pN').textContent=S.players.length;$('#pHint').textContent=`코트 ${S.courts}면이면 ${lo}~${hi}명이 알맞아요. 이름은 나중에 채워도 돼요.`;document.querySelector('[data-pd="-1"]').disabled=!S.players.length}
+function setPCount(n){n=Math.max(0,Math.min(40,n));if(S.sample){S.players=[];S.sample=false}
+  while(S.players.length<n){const p=mk('','',2.5,5,2);if(S.format==='team'){const c=Array(S.nTeams).fill(0);S.players.forEach(x=>c[x.team]++);p.team=c.indexOf(Math.min(...c))}S.players.push(p)}
+  const gone=[];while(S.players.length>n){let i=-1;for(let k=S.players.length-1;k>=0;k--)if(!S.players[k].name){i=k;break}if(i<0)i=S.players.length-1;gone.push(S.players.splice(i,1)[0])}
+  save();renderPlayers();const named=gone.filter(p=>p.name);if(named.length)toast(`${named.map(p=>p.name).join(', ')} 빠졌어요`,'되돌리기',()=>{S.players.push(...named.reverse());save();renderPlayers()})}
+$('#pStep').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(b)setPCount(S.players.length+ +b.dataset.pd)});
 $('#plist').addEventListener('change',e=>{
-  const s=e.target;const p=S.players.find(p=>p.id===s.closest('.pl').dataset.id);if(!p)return;
+  const s=e.target;if(s.dataset.t==='name')return;const p=S.players.find(p=>p.id===s.closest('.pl').dataset.id);if(!p)return;
   if(s.dataset.t==='g')p.g=s.value;
   if(s.dataset.t==='sk'){if(S.scale==='ntrp')p.ntrp=+s.value;else if(S.scale==='tier')p.tier=+s.value;else p.lv=+s.value}
   save();renderPlayers();
@@ -788,11 +796,11 @@ function addPlayer(name,g,sk){
   name=name.trim().slice(0,12);if(!name)return false;
   if(S.players.some(p=>p.name===name)){const p=S.players.find(p=>p.name===name);p.on=true;return true}
   if(S.sample){S.players=[];S.sample=false}
+  {const bl=S.players.find(p=>!p.name);if(bl){bl.name=name;bl.g=g;bl.on=true;if(S.scale==='ntrp')bl.ntrp=sk;else if(S.scale==='tier')bl.tier=sk;else bl.lv=sk;return true}}
   const p=mk(name,g,2.5,5,2);if(S.scale==='ntrp')p.ntrp=sk;else if(S.scale==='tier')p.tier=sk;else p.lv=sk;
   if(S.format==='team'){const c=Array(S.nTeams).fill(0);S.players.filter(x=>x.on).forEach(x=>c[x.team]++);p.team=c.indexOf(Math.min(...c))}
   S.players.push(p);return true;
 }
-$('#addF').addEventListener('submit',e=>{e.preventDefault();if(addPlayer($('#aName').value,$('#aG').value,+$('#aSk').value)){$('#aName').value='';$('#aName').focus();save();renderPlayers()}});
 $('#bulkAdd').addEventListener('click',()=>{
   let n=0;for(const line of $('#bulk').value.split(/\n|,/)){const t=line.trim().split(/\s+/);if(!t[0])continue;
     const g=/여|f/i.test(t.slice(1).join(' '))?'F':/남|m/i.test(t.slice(1).join(' '))?'M':'';const num=t.map(Number).find(x=>x>0);
@@ -873,7 +881,7 @@ const courtTxt=()=>S.courtNames.every((x,i)=>x===String(i+1))?'':S.courtNames.jo
 const courtPh=()=>'비워 두면 '+S.courtNames.map((_,i)=>i+1+'번').join(', ')+' 코트';
 function courtsChanged(){$('#cN').textContent=S.courts;document.querySelector('[data-cd="-1"]').disabled=S.courts<=1;document.querySelector('[data-cd="1"]').disabled=S.courts>=8;
   const t=timing();cHint();autoGames();save();renderReadout()}
-document.querySelector('.cstep').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)setCourts(S.courts+ +b.dataset.cd)});
+$('#cStep').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)setCourts(S.courts+ +b.dataset.cd)});
 ['#iStart','#iEnd','#iWarm','#iClean'].forEach(id=>$(id).addEventListener('input',()=>{cHint();autoGames();renderReadout()}));
 function cHint(){$('#cHint').textContent=`코트마다 한 게임씩 동시에 진행해요. 이 시간이면 약 ${recGames()}게임까지 칠 수 있어요.`}
 const SLOT_T=30;// 한 게임(6게임 1세트) 평균 분
@@ -1063,6 +1071,7 @@ function trial(ps){
 }
 function generate(){
   if(!sumG()){toast('게임 수를 하나 이상 넣어 주세요');return null}
+  S.players.forEach((p,i)=>{if(!p.name)p.name='참가자 '+(i+1)});
   const ps=S.players.filter(p=>p.on),mn=S.plan.some(g=>!isS(g.type))?4:2;if(ps.length<mn){toast(`참석자가 ${mn}명 이상이어야 해요`);return null}
   const t0=timing();let best=null;for(let i=0;i<160;i++){const t=trial(ps);if(!best||t.cost<best.cost)best=t}
   best.cfg=structuredClone({sport:S.sport,partner:S.partner,score:S.score,warm:S.warm,clean:S.clean,format:S.format,nTeams:S.nTeams,teamMode:S.teamMode,rank:S.rank,ranked:S.ranked,mode:S.mode,scale:S.scale,games:S.games,counts:S.counts,plan:S.plan,per:S.per,courts:S.courts,courtNames:S.courtNames,title:S.title,date:S.date,start:S.start,end:S.end,loc:S.loc,players:S.players});
@@ -1126,7 +1135,7 @@ $('#bAgain').addEventListener('click',()=>{const had=R&&R.rounds.some(x=>x.games
   const r=regen();if(!r)return;r.again=1;play(()=>done(r))});
 const steps=()=>['fmt','info','people',...(S.format==='team'||S.format==='pair'?['teams']:[]),'game'];
 const SL={fmt:'방식',info:'모임',people:'참가자',teams:S=>S.format==='team'?'팀':'페어',game:'게임'};
-function go(d){const st=steps();S.step=Math.max(0,Math.min(st.length-1,(S.step||0)+d));save();renderStep();window.scrollTo(0,0)}
+function go(d){const st=steps();S.step=Math.max(0,Math.min(st.length-1,(S.step||0)+d));if(st[S.step]==='people'&&!S.players.length)setPCount(recP()[0]);save();renderStep();window.scrollTo(0,0)}
 function renderStep(){
   const st=steps();if(S.step>=st.length)S.step=st.length-1;const cur=st[S.step];
   $('#steps').innerHTML=st.map((k,i)=>`<li class="${i===S.step?'cur':i<S.step?'past':''}"><button data-i="${i}">${typeof SL[k]==='function'?SL[k](S):SL[k]}</button></li>`).join('');
