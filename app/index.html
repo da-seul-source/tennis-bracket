@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>테니스 대진</title>
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
@@ -23,7 +23,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#0b1120);--ink:light-dark(#111a2e,#e9eefc);--mut:light-dark(#6a7590,#98a3c0);--card:light-dark(#ffffff,#141c30);--line:light-dark(#e6eaf2,#232d47);--soft:light-dark(#f2f5fa,#1a2440);--court:#2457d6;--court2:#1b44ad;--courtInk:light-dark(#2457d6,#8fb0ff);--ball:#dcef4a;--pink:#ff6f9c;--mint:#5fdcb8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:110px}
+html{scroll-padding-top:110px;touch-action:manipulation;-webkit-text-size-adjust:100%}
+*{touch-action:manipulation}
 /* 글자 크기 단계: 화면 제목 h · 섹션 제목 xl · 카드 제목 l · 본문 b · 보조 m · 설명 s · 라벨 xs */
 :root{--fs-h:22px;--fs-xl:18px;--fs-l:16px;--fs-b:14px;--fs-m:13px;--fs-s:12px;--fs-xs:11px}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Montserrat","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -524,13 +525,13 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
     <section class="card">
       <div class="ch"><h2>모임 정보</h2><span class="hint">언제, 어디서, 몇 번 코트</span></div>
       <div class="grid g2">
-        <label class="f span2">모임 이름<input id="iTitle" placeholder="예: 목요 정모"></label>
+        <label class="f span2">모임 이름<input id="iTitle" placeholder="비워 두면 날짜로 이름을 붙여요"></label>
         <label class="f span2">날짜<input type="date" id="iDate"></label>
         <label class="f">시작<input type="time" id="iStart" step="300"></label>
         <label class="f">종료<input type="time" id="iEnd" step="300"></label>
         <label class="f span2">테니스장<input id="iLoc" placeholder="예: 시민 테니스장"></label>
         <div class="f span2 cfield"><span>코트 수</span><div class="cstep"><button type="button" data-cd="-1" aria-label="코트 줄이기">−</button><b><span id="cN">2</span>면</b><button type="button" data-cd="1" aria-label="코트 늘리기">+</button></div><small class="mut" id="cHint"></small></div>
-        <label class="f span2"><span>코트 번호 <span class="opt">(선택)</span></span><input id="iCourts" placeholder="비워 두면 1번, 2번 코트" inputmode="numeric"></label>
+        <label class="f span2"><span>코트 번호 <span class="opt">(선택)</span></span><input id="iCourts" placeholder="비워 두면 1번 코트" inputmode="numeric"></label>
       </div>
     </section>
   </div>
@@ -664,11 +665,12 @@ function mig(x){ // 예전 저장 형식 → 종목/파트너/성적 단위
 const fmtLabel=m=>{const x=m.sport?m:mig({...m});return [SPN[x.sport],x.sport==='single'?'':x.partner==='fixed'?'고정 페어':'파트너 바뀜',(m.format||x.format)==='team'&&x.score!=='team'?'팀 나눔':'',SCN[x.score]].filter(Boolean).join(' · ')};
 const MODES={balance:'실력 밸런스',level:'비슷한 실력끼리',random:'랜덤'};const MS={balance:'밸런스',level:'비슷한 실력',random:'랜덤'};
 const pad=n=>String(n).padStart(2,'0');
+const autoTitle=()=>{const d=new Date((S.date||today())+'T00:00');return `${d.getMonth()+1}월 ${d.getDate()}일 테니스`};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 let uid=Date.now();
 const mk=(name,g,ntrp,lv,tier)=>({id:'p'+(uid++),name,g,ntrp,lv,tier,on:true,team:0,pair:0});
 const sample=[mk('다슬','F',3.0,6,3),mk('효기','M',3.5,7,3),mk('명규','M',2.5,4,2),mk('히딘','F',2.0,3,1),mk('지훈','M',4.0,8,3),mk('수아','F',2.5,5,2),mk('민후','M',3.0,6,2),mk('예린','F',3.5,7,3)];
-const DEF={title:'목요 정모',date:today(),start:'19:00',end:'22:00',loc:'',courts:2,courtNames:['1','2'],games:12,counts:{WD:2,XD:6,MD:2,ANY:2,PAIR:0,SW:0,SM:0,S:0},sport:'double',partner:'rotate',score:'none',warm:15,clean:5,mode:'balance',scale:'ntrp',format:'rot',nTeams:2,teamMode:'vs',rank:'win',plan:[],players:[],src:null,sample:false,autoG:true};
+const DEF={title:'',date:today(),start:'19:00',end:'22:00',loc:'',courts:1,courtNames:['1'],games:12,counts:{WD:2,XD:6,MD:2,ANY:2,PAIR:0,SW:0,SM:0,S:0},sport:'double',partner:'rotate',score:'none',warm:15,clean:5,mode:'balance',scale:'ntrp',format:'rot',nTeams:2,teamMode:'vs',rank:'win',plan:[],players:[],src:null,sample:false,autoG:true};
 let S;
 try{S=JSON.parse(localStorage.getItem('tbk1'))}catch(e){}
 if(!S||!Array.isArray(S.players))S=structuredClone(DEF);
@@ -854,7 +856,7 @@ $('#recG').addEventListener('click',e=>{if(!e.target.closest('#recFit'))return;S
 $('#cWarn').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;FIX[+b.dataset.fix][1]();buildPlan();save();renderSettings();renderFmt();renderPlayers();toast('고쳤어요')});
 $('#iMode').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 function renderSettings(){
-  $('#iTitle').value=S.title;$('#iDate').value=S.date;$('#iStart').value=S.start;$('#iEnd').value=S.end;$('#iLoc').value=S.loc;$('#iCourts').value=courtTxt();$('#iCourts').placeholder=courtPh();$('#cN').textContent=S.courts;if(typeof recGames==='function')cHint();
+  $('#iTitle').value=S.title;$('#iTitle').placeholder='비워 두면 \''+autoTitle()+'\'';$('#iDate').value=S.date;$('#iStart').value=S.start;$('#iEnd').value=S.end;$('#iLoc').value=S.loc;$('#iCourts').value=courtTxt();$('#iCourts').placeholder=courtPh();$('#cN').textContent=S.courts;if(typeof recGames==='function')cHint();
   for(const k of ['WD','XD','MD','ANY','PAIR','SW','SM','S'])$('#c'+k).value=S.counts[k]||0;$('#iWarm').value=S.warm;$('#iClean').value=S.clean;$('#iMode').value=S.mode;
   sumG();if(!S.plan.length||S.plan.length!==S.games)buildPlan();renderPlan();renderReadout();
 }
@@ -863,7 +865,7 @@ const bind=(id,key,num)=>$(id).addEventListener('input',e=>{let v=e.target.value
   if(key==='games'&&v<1)S.games=1;
   if(key.startsWith('c.'))S.autoG=false;
   if(key==='games'||key.startsWith('c.'))buildPlan();if(key==='games'||key.startsWith('c.')||key==='mode')renderPlan();save();renderReadout()});
-bind('#iTitle','title');bind('#iDate','date');bind('#iStart','start');bind('#iEnd','end');bind('#iLoc','loc');
+bind('#iTitle','title');bind('#iDate','date');$('#iDate').addEventListener('input',()=>{$('#iTitle').placeholder='비워 두면 \''+autoTitle()+'\''});bind('#iStart','start');bind('#iEnd','end');bind('#iLoc','loc');
 bind('#cWD','c.WD',1);bind('#cXD','c.XD',1);bind('#cMD','c.MD',1);bind('#cANY','c.ANY',1);bind('#cPAIR','c.PAIR',1);bind('#cSW','c.SW',1);bind('#cSM','c.SM',1);bind('#cS','c.S',1);bind('#iWarm','warm',1);bind('#iClean','clean',1);bind('#iMode','mode');
 $('#iCourts').addEventListener('input',e=>{const a=e.target.value.split(/[,\s/]+/).map(x=>x.replace(/번|코트/g,'').trim()).filter(Boolean).slice(0,8);if(a.length){S.courtNames=a;S.courts=a.length}else S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));$('#iCourts').placeholder=courtPh();courtsChanged(false)});
 function setCourts(n){n=Math.max(1,Math.min(8,n));const a=courtTxt()?S.courtNames.slice(0,n):[];let nx=Math.max(0,...a.map(x=>parseInt(x)||0));while(a.length<n){nx++;while(a.includes(String(nx)))nx++;a.push(String(nx))}S.courtNames=a;S.courts=n;$('#iCourts').value=courtTxt();$('#iCourts').placeholder=courtPh();courtsChanged(true)}
@@ -1064,7 +1066,7 @@ function generate(){
   const ps=S.players.filter(p=>p.on),mn=S.plan.some(g=>!isS(g.type))?4:2;if(ps.length<mn){toast(`참석자가 ${mn}명 이상이어야 해요`);return null}
   const t0=timing();let best=null;for(let i=0;i<160;i++){const t=trial(ps);if(!best||t.cost<best.cost)best=t}
   best.cfg=structuredClone({sport:S.sport,partner:S.partner,score:S.score,warm:S.warm,clean:S.clean,format:S.format,nTeams:S.nTeams,teamMode:S.teamMode,rank:S.rank,ranked:S.ranked,mode:S.mode,scale:S.scale,games:S.games,counts:S.counts,plan:S.plan,per:S.per,courts:S.courts,courtNames:S.courtNames,title:S.title,date:S.date,start:S.start,end:S.end,loc:S.loc,players:S.players});
-  best.ps=Object.fromEntries(ps.map(p=>[p.id,{...p}]));best.meta={sport:S.sport,partner:S.partner,score:S.score,warm:t0.warm,clean:t0.clean,ranked:S.ranked,format:S.format,teamMode:S.teamMode,nTeams:S.nTeams,rank:S.rank,title:S.title.trim()||(()=>{const d=new Date(S.date+'T00:00');return `${d.getMonth()+1}월 ${d.getDate()}일 테니스`})(),date:S.date,start:S.start,end:S.end,loc:S.loc,courts:S.courts,courtNames:S.courtNames.slice(),scale:S.scale,slot:t0.slot};
+  best.ps=Object.fromEntries(ps.map(p=>[p.id,{...p}]));best.meta={sport:S.sport,partner:S.partner,score:S.score,warm:t0.warm,clean:t0.clean,ranked:S.ranked,format:S.format,teamMode:S.teamMode,nTeams:S.nTeams,rank:S.rank,title:S.title.trim()||autoTitle(),date:S.date,start:S.start,end:S.end,loc:S.loc,courts:S.courts,courtNames:S.courtNames.slice(),scale:S.scale,slot:t0.slot};
   const u=ps.filter(p=>!p.g).length;best.note=u?`성별 미정 ${u}명은 성별 무관 게임에만 넣었어요.`:'';
   return best;
 }
@@ -1106,7 +1108,7 @@ $('#slist').addEventListener('click',e=>{const m=e.target.closest('[data-more]')
   const b=e.target.closest('#sortSeg button');if(!b)return;SORT=b.dataset.v;try{localStorage.setItem('tbSort',SORT)}catch(x){}renderHome()});
 $('#joinBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}joinDialog()});
 $('#newBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}S.step=0;S.editing=null;
-  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';
+  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';S.courts=1;S.courtNames=['1'];
   {const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/30)*30,hm=x=>pad(Math.floor(x/60)%24)+':'+pad(x%60);if(m>=1440)n.setDate(n.getDate()+1);S.date=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());S.start=hm(m%1440);S.end=hm((m+120)%1440)}/* 지금 기준: 시작은 30분 단위로 올림, 2시간 */S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
 $('#bEdit').addEventListener('click',()=>{if(R.cfg)Object.assign(S,mig(structuredClone(R.cfg)));S.editing=R.id;S.sample=false;S.step=0;save();renderSettings();renderFmt();renderScale();renderStep();location.hash='setup'});
 const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);S={...S,...c};try{return generate()}finally{S=keep}};
