@@ -468,6 +468,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
 .lbl2{margin:14px 0 6px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
 .cnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.cnames input{text-align:center}
 .ttab{width:100%;border-collapse:collapse;margin-top:8px;font-size:var(--fs-s)}.ttab th,.ttab td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line)}.ttab th{color:var(--mut);font-weight:600}.ttab td:first-child,.ttab th:first-child{text-align:left}
+.gx{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;font-style:normal;font-size:var(--fs-xs);font-weight:700;margin-left:3px;vertical-align:1px;flex:none}.gx.gF{background:#fde7ef;color:#c2416f}.gx.gM{background:#e3edff;color:#2f5bd0}
 .rules{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:var(--fs-s);color:var(--mut);line-height:1.5}
 .gnote{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .mbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;font-size:var(--fs-m);color:var(--mut)}.mbar b{color:var(--p800);font-weight:600}
@@ -1229,7 +1230,7 @@ function renderResult(){
     <details class="fair2"><summary>골고루 짜였는지 보기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
-  $('#rWarn').innerHTML=(W.length?`<details class="adj"><summary>ⓘ 조정된 게임 ${ADJ.size}개</summary><ul>${W.map(w=>`<li>${w[0]}게임: ${esc(w[1])}</li>`).join('')}</ul></details>`:'')+(R.note?`<p class="adj">${esc(R.note)}</p>`:'');
+  $('#rWarn').innerHTML='';
   const EX=extras(m),exRow=e=>e?`<article class="round ex"><div class="rt"><b>${fmt(e.t0)} – ${fmt(e.t1)}</b></div><div class="exb">${e.label}</div></article>`:'';
   $('#rounds').innerHTML=exRow(EX.pre)+R.rounds.map((r,ri)=>`<article class="round"><div class="rt"><b>${fmt(r.t0)} – ${fmt(r.t1)}</b><span>${ri+1}라운드</span></div>
     <div class="courts">${r.games.map(g=>matchCard(g,ri)).join('')||'<p class="mut s">게임 없음</p>'}</div>
@@ -1242,11 +1243,12 @@ function typeTable(){if(!R||R.meta.sport==='single'||R.meta.format==='pair')retu
   R.rounds.forEach(rd=>rd.games.forEach(g=>[...g.A,...g.B].forEach(id=>{const o=t[id];if(!o)return;o.g++;if(g.type==='XD')o.x++;else if(g.type==='WD'||g.type==='MD')o.s++;else if(isS(g.type))o.S++;else o.f++})));
   const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S);
   return `<table class="ttab"><thead><tr><th></th><th>게임</th><th>혼복</th><th>동성</th>${hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}</tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td><td>${o.x}</td><td>${o.s}</td>${hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}</tr>`}).join('')}</tbody></table>`}
-const ppl=(id,sz=30)=>{const P=R.ps;return `<div class="p">${av(P[id],sz)}<span>${esc(P[id].name)}</span>${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
+const gxc=g=>g==='F'?'<i class="gx gF" aria-label="여">여</i>':g==='M'?'<i class="gx gM" aria-label="남">남</i>':'';
+const ppl=(id,sz=30)=>{const P=R.ps;return `<div class="p">${av(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
 function matchCard(g,ri){
   const m=R.meta,done=g.sa!==''&&g.sb!=='',wa=done&&+g.sa>+g.sb,wb=done&&+g.sb>+g.sa;
   return `<button class="ct${done?' done':''}${m.format==='team'&&(g.tm||m.teamMode)==='vs'?' vs':''}" data-r="${ri}" data-g="${g.n}" aria-label="${g.n}게임 점수 입력" style="display:block;width:100%;height:auto;text-align:left;font-weight:inherit;padding:10px">
-    <div class="cth"><span class="cn">${esc(cl(g.cn))}</span><span class="ty">${tl(g.type,m.format)}</span>${m.format==='team'?`<span>${(g.tm||m.teamMode)==='mix'?'팀 섞어서':`${TN[R.ps[g.A[0]].team]} vs ${TN[R.ps[g.B[0]].team]}`}</span>`:''}<span class="gno">${ADJ.has(g.n)?'<span class="adjt">조정</span> ':''}${g.n}게임</span></div>
+    <div class="cth"><span class="cn">${esc(cl(g.cn))}</span><span class="ty">${tl(g.type,m.format)}</span>${m.format==='team'?`<span>${(g.tm||m.teamMode)==='mix'?'팀 섞어서':`${TN[R.ps[g.A[0]].team]} vs ${TN[R.ps[g.B[0]].team]}`}</span>`:''}<span class="gno">${''}${g.n}게임</span></div>
     <div class="mu"><div class="tm${wa?' win':''}">${g.A.map(id=>ppl(id)).join('')}</div><div class="scr">${done?`<b style="font-size:var(--fs-xl);color:var(--ink)">${esc(g.sa)}</b>:<b style="font-size:var(--fs-xl);color:var(--ink)">${esc(g.sb)}</b>`:`<span style="display:grid;justify-items:center;gap:2px"><b style="font-size:var(--fs-xl);color:#b7bfd0;letter-spacing:.04em">– : –</b>${canScore()?'<small style="font-size:var(--fs-xs);color:var(--mut);font-weight:600">점수 입력</small>':''}</span>`}</div><div class="tm b${wb?' win':''}">${g.B.map(id=>ppl(id)).join('')}</div></div>
   </button>`;
 }
@@ -1322,7 +1324,7 @@ function asText(){
   let s=`🎾 ${m.title||'테니스'} 경기 일정\n${wd(m.date)} ${m.start}–${m.end}${m.loc?' @'+m.loc:''}\n게임당 ${m.slot}분 · ${m.courtNames.map(cl).join(', ')}\n`;
   {const CP=comp(R);if(CP.length)s+='\n'+CP.map(c=>`${c.label}: ${c.ids.map(id=>P[id].name).join(', ')}`).join('\n')+'\n'}
   const EX=extras(m);if(EX.pre)s+=`\n[${fmt(EX.pre.t0)}–${fmt(EX.pre.t1)}] 몸풀기\n`;
-  R.rounds.forEach((r,i)=>{s+=`\n[${i+1}R ${fmt(r.t0)}–${fmt(r.t1)}]\n`;r.games.forEach(g=>{s+=` ${cl(g.cn)} ${tl(g.type,m.format)}: ${nm(g.A)} vs ${nm(g.B)}${g.sa||g.sb?` (${g.sa||0}:${g.sb||0})`:''}\n`});if(r.rest.length)s+=` 휴식: ${r.rest.map(id=>P[id].name).join(', ')}\n`});if(EX.post)s+=`\n[${fmt(EX.post.t0)}–${fmt(EX.post.t1)}] 뒷정리\n`;
+  R.rounds.forEach((r,i)=>{s+=`\n[${i+1}R ${fmt(r.t0)}–${fmt(r.t1)}]\n`;r.games.forEach(g=>{s+=` ${/^\d+$/.test(g.cn)?g.cn+'번':g.cn} : ${nm(g.A)} vs ${nm(g.B)}${g.sa||g.sb?` (${g.sa||0}:${g.sb||0})`:''}\n`});if(r.rest.length)s+=` 휴식: ${r.rest.map(id=>P[id].name).join(', ')}\n`});if(EX.post)s+=`\n[${fmt(EX.post.t0)}–${fmt(EX.post.t1)}] 뒷정리\n`;
   const st=standings();if(st.done&&m.ranked){const ln=(r,i)=>` ${i+1}. ${r.name||P[r.id].name}  ${r.w}승 ${r.l}패  득실 ${r.f-r.a>0?'+':''}${r.f-r.a}\n`;
     if(st.grp)s+=`\n🏆 ${st.gl}\n`+st.grp.map(ln).join('');if(st.gl!=='페어 순위')s+=`\n🏅 개인 순위\n`+st.ind.slice(0,10).map(ln).join('')}
   return s;
