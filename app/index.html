@@ -454,8 +454,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .joinb{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--p50,#eef2ff);color:var(--p800,#1b44ad);border:1px solid var(--p200,#c7d2fe);font-weight:600;border-radius:12px;font-size:var(--fs-b)}.joinb svg{width:18px;height:18px}
 .cfield{display:grid;gap:6px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
 .cstep{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;height:44px}
-.cstep button{height:100%;border:0;border-radius:0;background:transparent;font-size:22px;color:var(--ink)}.cstep button:disabled{opacity:.3}
-.cstep b{text-align:center;font-size:var(--fs-xl);color:var(--ink);font-weight:800}
+.cstep button{height:100%;border:0;border-radius:0;background:transparent;font-size:var(--fs-l);font-weight:600;color:var(--ink)}.cstep button:disabled{opacity:.3}
+.cstep b{text-align:center;font-size:var(--fs-b);color:var(--ink);font-weight:700}
 .cfield small{font-weight:400;font-size:var(--fs-s)}.opt{font-weight:400;color:var(--mut);margin-left:4px}
 .recg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:var(--fs-m);color:var(--mut)}.recg b{color:var(--ink)}
 .recg button{flex:none}
@@ -466,6 +466,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
 .sortb{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:var(--fs-s);color:var(--mut)}.sortb .seg button{height:30px;font-size:var(--fs-s)}
 .pl .nmi{height:30px;padding:0 8px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%}
 .lbl2{margin:14px 0 6px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
+.cnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.cnames input{text-align:center}
 .gnote{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .mbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;font-size:var(--fs-m);color:var(--mut)}.mbar b{color:var(--p800);font-weight:600}
 .mlist{display:grid;gap:2px}.mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.mrow>div{flex:1;min-width:0}.mrow b{display:block;font-weight:500;font-size:var(--fs-b)}.mrow small{color:var(--mut);font-size:var(--fs-s)}.mrow select{width:auto;height:36px;font-size:var(--fs-m)}
@@ -533,7 +534,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
         <label class="f">종료<input type="time" id="iEnd" step="300"></label>
         <label class="f span2">테니스장<input id="iLoc" placeholder="예: 시민 테니스장"></label>
         <div class="f span2 cfield"><span>코트 수</span><div class="cstep" id="cStep"><button type="button" data-cd="-1" aria-label="코트 줄이기">−</button><b><span id="cN">2</span>면</b><button type="button" data-cd="1" aria-label="코트 늘리기">+</button></div><small class="mut" id="cHint"></small></div>
-        <label class="f span2"><span>코트 번호 <span class="opt">(선택)</span></span><input id="iCourts" placeholder="비워 두면 1번 코트" inputmode="numeric"></label>
+        <div class="f span2 cfield"><span>코트 번호 <span class="opt">(선택, 비워 두면 1번부터)</span></span><div class="cnames" id="cNames"></div></div>
       </div>
     </section>
   </div>
@@ -854,7 +855,7 @@ function renderReadout(){
     if(z('SW')&&F<2){w.push(`여자가 ${F}명이라 여단을 만들 수 없어요.`);FIX.push(['여단 0개로',()=>{S.counts.SW=0}])}
     if(z('SM')&&M<2){w.push(`남자가 ${M}명이라 남단을 만들 수 없어요.`);FIX.push(['남단 0개로',()=>{S.counts.SM=0}])}}
    if(S.format==='team'&&(S.teamMode==='vs'||S.plan.some(g=>g.tm==='vs'))){const sz=Array.from({length:S.nTeams},(_,i)=>ps.filter(p=>p.team===i).length);const pairs=sz.reduce((a,n)=>a+Math.floor(n/need),0);const mx=Math.max(0,Math.min(Math.floor(pairs/2),sz.filter(n=>n>=need).length>=2?99:0));
-    if(mx<S.courts){w.push(`팀 대 팀은 지금 팀 인원(${sz.join('·')}명)으로 한 번에 ${mx}게임까지만 돼요.`);if(mx>=1)FIX.push([`코트 ${mx}면만 쓰기`,()=>{S.courtNames=S.courtNames.slice(0,mx);S.courts=mx;$('#iCourts').value=S.courtNames.join(', ')}]);FIX.push(['팀 섞어서로',()=>{S.teamMode='mix';S.plan.forEach(g=>{if(g.tm==='vs')g.tm=''});$('#iTeamMode').value='mix'}]);if(S.nTeams>2)FIX.push(['2팀으로',()=>{S.nTeams=2;autoTeam()}])}}
+    if(mx<S.courts){w.push(`팀 대 팀은 지금 팀 인원(${sz.join('·')}명)으로 한 번에 ${mx}게임까지만 돼요.`);if(mx>=1)FIX.push([`코트 ${mx}면만 쓰기`,()=>{S.courtNames=S.courtNames.slice(0,mx);S.courts=mx;renderCNames()}]);FIX.push(['팀 섞어서로',()=>{S.teamMode='mix';S.plan.forEach(g=>{if(g.tm==='vs')g.tm=''});$('#iTeamMode').value='mix'}]);if(S.nTeams>2)FIX.push(['2팀으로',()=>{S.nTeams=2;autoTeam()}])}}
    if(!w.length&&ps.length>=K){try{let n=99;for(let i=0;i<24&&n;i++){const tr=trial(ps);n=Math.min(n,new Set(tr.warns.map(x=>x[0])).size)}if(n)w.push(`지금 설정이면 ${n}게임이 자동으로 조정돼요.`)}catch(e){}}
   }
   $('#cWarn').className=w.length?'fixbox':'warn';
@@ -864,7 +865,7 @@ $('#recG').addEventListener('click',e=>{if(!e.target.closest('#recFit'))return;S
 $('#cWarn').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;FIX[+b.dataset.fix][1]();buildPlan();save();renderSettings();renderFmt();renderPlayers();toast('고쳤어요')});
 $('#iMode').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 function renderSettings(){
-  $('#iTitle').value=S.title;$('#iTitle').placeholder='비워 두면 \''+autoTitle()+'\'';$('#iDate').value=S.date;$('#iStart').value=S.start;$('#iEnd').value=S.end;$('#iLoc').value=S.loc;$('#iCourts').value=courtTxt();$('#iCourts').placeholder=courtPh();$('#cN').textContent=S.courts;if(typeof recGames==='function')cHint();
+  $('#iTitle').value=S.title;$('#iTitle').placeholder='비워 두면 \''+autoTitle()+'\'';$('#iDate').value=S.date;$('#iStart').value=S.start;$('#iEnd').value=S.end;$('#iLoc').value=S.loc;renderCNames();$('#cN').textContent=S.courts;if(typeof recGames==='function')cHint();
   for(const k of ['WD','XD','MD','ANY','PAIR','SW','SM','S'])$('#c'+k).value=S.counts[k]||0;$('#iWarm').value=S.warm;$('#iClean').value=S.clean;$('#iMode').value=S.mode;
   sumG();if(!S.plan.length||S.plan.length!==S.games)buildPlan();renderPlan();renderReadout();
 }
@@ -875,10 +876,9 @@ const bind=(id,key,num)=>$(id).addEventListener('input',e=>{let v=e.target.value
   if(key==='games'||key.startsWith('c.'))buildPlan();if(key==='games'||key.startsWith('c.')||key==='mode')renderPlan();save();renderReadout()});
 bind('#iTitle','title');bind('#iDate','date');$('#iDate').addEventListener('input',()=>{$('#iTitle').placeholder='비워 두면 \''+autoTitle()+'\''});bind('#iStart','start');bind('#iEnd','end');bind('#iLoc','loc');
 bind('#cWD','c.WD',1);bind('#cXD','c.XD',1);bind('#cMD','c.MD',1);bind('#cANY','c.ANY',1);bind('#cPAIR','c.PAIR',1);bind('#cSW','c.SW',1);bind('#cSM','c.SM',1);bind('#cS','c.S',1);bind('#iWarm','warm',1);bind('#iClean','clean',1);bind('#iMode','mode');
-$('#iCourts').addEventListener('input',e=>{const a=e.target.value.split(/[,\s/]+/).map(x=>x.replace(/번|코트/g,'').trim()).filter(Boolean).slice(0,8);if(a.length){S.courtNames=a;S.courts=a.length}else S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));$('#iCourts').placeholder=courtPh();courtsChanged(false)});
-function setCourts(n){n=Math.max(1,Math.min(8,n));const a=courtTxt()?S.courtNames.slice(0,n):[];let nx=Math.max(0,...a.map(x=>parseInt(x)||0));while(a.length<n){nx++;while(a.includes(String(nx)))nx++;a.push(String(nx))}S.courtNames=a;S.courts=n;$('#iCourts').value=courtTxt();$('#iCourts').placeholder=courtPh();courtsChanged(true)}
-const courtTxt=()=>S.courtNames.every((x,i)=>x===String(i+1))?'':S.courtNames.join(', ');
-const courtPh=()=>'비워 두면 '+S.courtNames.map((_,i)=>i+1+'번').join(', ')+' 코트';
+function renderCNames(){$('#cNames').innerHTML=S.courtNames.map((n,i)=>`<input data-ci="${i}" value="${n===String(i+1)?'':esc(n)}" placeholder="${i+1}번" inputmode="numeric" maxlength="6" aria-label="${i+1}번째 코트 번호">`).join('')}
+$('#cNames').addEventListener('input',e=>{const i=+e.target.dataset.ci;if(isNaN(i))return;S.courtNames[i]=e.target.value.replace(/번|코트/g,'').trim()||String(i+1);save();renderReadout()});
+function setCourts(n){n=Math.max(1,Math.min(8,n));const a=S.courtNames.slice(0,n);while(a.length<n)a.push(String(a.length+1));S.courtNames=a;S.courts=n;renderCNames();courtsChanged(true)}
 function courtsChanged(){$('#cN').textContent=S.courts;document.querySelector('[data-cd="-1"]').disabled=S.courts<=1;document.querySelector('[data-cd="1"]').disabled=S.courts>=8;
   const t=timing();cHint();autoGames();save();renderReadout()}
 $('#cStep').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)setCourts(S.courts+ +b.dataset.cd)});
