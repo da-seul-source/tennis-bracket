@@ -143,7 +143,7 @@ button.kakao{background:#fee500;border-color:#fee500;color:#191600}
 .pl .meta select{height:28px;padding:0 4px;font-size:var(--fs-s);border-radius:7px;width:auto;background:var(--card);border-color:var(--line)}
 .x{border:0;background:transparent;height:36px;width:28px;padding:0;color:var(--mut);font-size:var(--fs-xl);font-weight:500}
 .avb{border:0;background:transparent;padding:0;height:40px;width:40px}
-.av{display:block;flex:none}
+.av{display:block;flex:none}.avf{display:block;flex:none;border-radius:50%;overflow:hidden;clip-path:circle(50%);background:var(--p100,#e6ebff);box-shadow:inset 0 0 0 1px var(--line)}@media(max-width:340px){.ct .avf{width:20px;height:20px}.ct .tm .p{gap:3px}}
 .pgbox{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--court) 7%,var(--card));border:1px solid color-mix(in srgb,var(--court) 25%,var(--line))}
 #glist{display:none}.pgbox.on #glist{display:grid}.pgbox:not(.on){display:none}#perD{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .rankrow{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -730,6 +730,8 @@ function avBody(p){
   const [lg,body,e1,e2,[mx,my]]=S;
   return `<ellipse cx="32" cy="60.5" rx="13" ry="2" fill="#1c1c22" opacity=".1"/>${lg}${body}${e1}${e2}${smile?`<path d="M${mx-2.6} ${my}q2.6 2.4 5.2 0" stroke="#1c1c22" stroke-width="1.5" fill="none" stroke-linecap="round"/>`:''}`;
 }
+/* 동그란 원 안에 얼굴만 크게 (대진표·순위표) */
+function avF(p,s=26){return `<svg class="avf" width="${s}" height="${s}" viewBox="13 13 38 38" aria-hidden="true">${avBody(p)}</svg>`}
 function av(p,s=44){return `<svg class="av" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${avBody(p)}</svg>`}
 function avFile(p,s){return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 64 64"><defs>${CLAYDEFS}</defs>${avBody(p)}</svg>`}
 /* 캐릭터와 같은 플랫 파스텔 톤의 라켓과 공 */
@@ -1275,7 +1277,7 @@ function typeTable(){if(!R||R.meta.sport==='single'||R.meta.format==='pair')retu
   const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S);
   return `<table class="ttab"><thead><tr><th></th><th>게임</th><th>혼복</th><th>여복·남복</th>${hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}</tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td><td>${o.x}</td><td>${o.s}</td>${hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}</tr>`}).join('')}</tbody></table>`}
 const gxc=g=>g==='F'?'<i class="gx gF" aria-label="여">여</i>':g==='M'?'<i class="gx gM" aria-label="남">남</i>':'';
-const ppl=(id,sz=30)=>{const P=R.ps;return `<div class="p">${av(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
+const ppl=(id,sz=24)=>{const P=R.ps;return `<div class="p">${avF(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
 function matchCard(g,ri){
   const m=R.meta,done=g.sa!==''&&g.sb!=='',wa=done&&+g.sa>+g.sb,wb=done&&+g.sb>+g.sa;
   return `<button class="ct${done?' done':''}${m.format==='team'&&(g.tm||m.teamMode)==='vs'?' vs':''}" data-r="${ri}" data-g="${g.n}" aria-label="${g.n}게임 점수 입력" style="display:block;width:100%;height:auto;text-align:left;font-weight:inherit;padding:10px">
@@ -1321,7 +1323,7 @@ function standings(){
 }
 function stTable(rows,P,isGrp){
   return `<div class="scroll"><table class="tb"><thead><tr><th>#</th><th>${isGrp?'이름':'선수'}</th><th>경기</th><th>승</th><th>패</th><th>득</th><th>실</th><th>득실</th></tr></thead><tbody>${rows.map((r,i)=>{
-    const who=r.ti!=null?`<i class="tmk T${r.ti}">${TN[r.ti][0]}</i>${esc(r.name)}`:r.ids?r.ids.map(id=>av(P[id],24)).join('')+esc(r.name):av(P[r.id],26)+esc(P[r.id].name)+(R.meta.format==='team'?`<i class="tmk T${P[r.id].team}">${TN[P[r.id].team][0]}</i>`:'');
+    const who=r.ti!=null?`<i class="tmk T${r.ti}">${TN[r.ti][0]}</i>${esc(r.name)}`:r.ids?r.ids.map(id=>avF(P[id],24)).join('')+esc(r.name):avF(P[r.id],26)+esc(P[r.id].name)+(R.meta.format==='team'?`<i class="tmk T${P[r.id].team}">${TN[P[r.id].team][0]}</i>`:'');
     const df=r.f-r.a;return `<tr class="${i===0&&r.g?'top':''}"><td>${i+1}</td><td><span class="who">${who}</span></td><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td>${r.f}</td><td>${r.a}</td><td>${df>0?'+':''}${df}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function renderStand(){
