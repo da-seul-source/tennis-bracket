@@ -140,6 +140,13 @@ button.kakao{background:#fee500;border-color:#fee500;color:#191600}
 @media(max-width:480px){.addrow{grid-template-columns:minmax(0,1fr) 56px 84px 60px}}
 .more{margin-top:10px}
 .more summary{cursor:pointer;font-size:var(--fs-m);color:var(--mut);font-weight:600;min-height:32px;display:flex;align-items:center}
+/* 접었다 펴는 줄: 눌러서 펼쳐진다는 게 보이게 테두리 줄 + 꺾쇠 */
+details.more>summary{list-style:none;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:'';flex:none;width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);margin:0 2px 4px 0}
+details.more[open]:has(>ul,>ol)>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+details.more[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details.more[open]>ul,details.more[open]>ol{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;margin:0;padding:10px 12px 10px 28px}
 .more textarea{margin:6px 0}
 .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 @media(max-width:480px){.players{grid-template-columns:1fr}}
@@ -1135,7 +1142,7 @@ function trial(ps){
   }
   const v=Object.values(plays),mean=v.reduce((a,b)=>a+b,0)/v.length,vr=v.reduce((a,b)=>a+(b-mean)**2,0)/v.length;
   const spreadP=Math.max(...v)-Math.min(...v);
-  let pRep=0,oRep=0;for(const k in pc)pRep+=Math.max(0,pc[k]-1);for(const k in oc)if(k[0]!=='T')oRep+=Math.max(0,oc[k]-1);
+  let pRep=0,oRep=0,o3=0;for(const k in pc)pRep+=Math.max(0,pc[k]-1);for(const k in oc)if(k[0]!=='T'){oRep+=Math.max(0,oc[k]-1);o3+=Math.max(0,oc[k]-2)}/* 같은 상대를 세 번 이상 만나는 건 강하게 피한다 */
   // 연속 휴식 횟수
   let dblRest=0;for(let r=1;r<rounds.length;r++)for(const id of rounds[r].rest)if(rounds[r-1].rest.includes(id))dblRest++;
   // 사람마다 혼복·동성 횟수 차이: 둘 다 가능한 사람(자기 성별 4명 이상, 상대 성별 2명 이상)만 따진다
@@ -1145,7 +1152,7 @@ function trial(ps){
   {const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2&&o.x+o.s>=2&&(!o.x||!o.s))tImb+=.25})}
   // 사람마다 혼복과 여복·남복 횟수를 반반에 가깝게 (둘 다 가능한 사람만, 홀수 게임이면 1 차이까지는 괜찮다)
   let xsImb=0;{const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2){const d=Math.abs(o.x-o.s)-((o.x+o.s)%2);if(d>0)xsImb+=d}})}
-  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+freeN*12000+tImb*1800+xsImb*4000+pen*.05};
+  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+o3*2500+bal*300+freeN*12000+tImb*1800+xsImb*4000+pen*.05};
 }
 function generate(){
   if(!sumG()){toast('게임 수를 하나 이상 넣어 주세요');return null}
@@ -1291,12 +1298,12 @@ function typeTable(){if(!R)return '';const P=R.ps,t={},nop=R.meta.format==='pair
   for(let r=1;r<R.rounds.length;r++)R.rounds[r].rest.forEach(id=>{if(R.rounds[r-1].rest.includes(id)&&t[id])t[id].rr++});
   const rep=m=>Object.values(m).reduce((a,c)=>a+Math.max(0,c-1),0),who=m=>Object.entries(m).filter(([,c])=>c>1).map(([q,c])=>`${P[q]?P[q].name:'?'} ${c}번`).join(', ');
   const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S),showT=mixT&&R.meta.sport!=='single';
-  const cell=(n,id,k)=>n?`<td><button class="tcell" data-tw="${esc(id)}" data-tk="${k}">${n}</button></td>`:'<td class="z">0</td>';
+  const cell=(m,id,k)=>{const mx=Math.max(0,...Object.values(m));return mx>1?`<td><button class="tcell" data-tw="${esc(id)}" data-tk="${k}">${mx}번</button></td>`:'<td class="z">–</td>'};
   TT=t;
-  return `<div class="ttwrap"><table class="ttab"><thead><tr><th></th><th>게임</th>${showT?'<th>혼복</th><th>여·남복</th>':''}${showT&&hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}<th>연속<br>쉼</th>${nop?'':'<th>같은<br>파트너</th>'}<th>같은<br>상대</th></tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td>${showT?`<td>${o.x}</td><td>${o.s}</td>`:''}${showT&&hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}${o.rr?`<td class="hl">${o.rr}</td>`:'<td class="z">0</td>'}${nop?'':cell(rep(o.pt),id,'pt')}${cell(rep(o.op),id,'op')}</tr>`}).join('')}</tbody></table></div><p class="tnote">같은 파트너·상대 숫자를 누르면 누구와 또 만났는지 보여요.</p>`}
+  return `<div class="ttwrap"><table class="ttab"><thead><tr><th></th><th>게임</th>${showT?'<th>혼복</th><th>여·남복</th>':''}${showT&&hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}<th>연속<br>쉼</th>${nop?'':'<th>같은 파트너<br>최다</th>'}<th>같은 상대<br>최다</th></tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td>${showT?`<td>${o.x}</td><td>${o.s}</td>`:''}${showT&&hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}${o.rr?`<td class="hl">${o.rr}</td>`:'<td class="z">0</td>'}${nop?'':cell(o.pt,id,'pt')}${cell(o.op,id,'op')}</tr>`}).join('')}</tbody></table></div><p class="tnote">같은 사람을 가장 많이 만난 횟수예요. 누르면 두 번 이상 만난 사람이 모두 보여요.</p>`}
 let TT={};
 document.addEventListener('click',e=>{const b=e.target.closest('.tcell');if(!b)return;const o=TT[b.dataset.tw];if(!o||!R)return;const m=b.dataset.tk==='pt'?o.pt:o.op,P=R.ps;
-  toast(`${P[b.dataset.tw].name}: ${b.dataset.tk==='pt'?'같은 파트너':'같은 상대'} ${Object.entries(m).filter(([,c])=>c>1).map(([q,c])=>`${P[q]?P[q].name:'?'} ${c}번`).join(', ')}`)});
+  toast(`${P[b.dataset.tw].name}이(가) ${b.dataset.tk==='pt'?'파트너로':'상대로'} 두 번 이상 만난 사람: ${Object.entries(m).filter(([,c])=>c>1).sort((a,b)=>b[1]-a[1]).map(([q,c])=>`${P[q]?P[q].name:'?'} ${c}번`).join(', ')}`)});
 const gxc=g=>g==='F'?'<i class="gx gF" aria-label="여">여</i>':g==='M'?'<i class="gx gM" aria-label="남">남</i>':'';
 const ppl=(id,sz=18)=>{const P=R.ps;return `<div class="p">${avF(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
 function matchCard(g,ri){
@@ -1812,7 +1819,7 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
 }catch(e){console.error(e)}})();
 renderSettings();renderFmt();renderScale();renderResult();renderStep();renderHome();showTab();
 // 테스트용 (?emu=1 일 때만): 대진 짜는 함수를 바깥에서 부를 수 있게
-if(/[?&]emu=1/.test(location.search))window.__T={get S(){return S},get R(){return R},get FIX(){return FIX},mk,sumG,buildPlan,generate,renderReadout};
+if(/[?&]emu=1/.test(location.search))window.__T={avBody,get S(){return S},get R(){return R},get FIX(){return FIX},mk,sumG,buildPlan,generate,renderReadout};
 }
 </script>
 </body>
