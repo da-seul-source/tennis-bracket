@@ -467,6 +467,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
 .pl .nmi{height:30px;padding:0 8px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:8px;width:100%}
 .lbl2{margin:14px 0 6px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
 .cnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.cnames input{text-align:center}
+.ttab{width:100%;border-collapse:collapse;margin-top:8px;font-size:var(--fs-s)}.ttab th,.ttab td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line)}.ttab th{color:var(--mut);font-weight:600}.ttab td:first-child,.ttab th:first-child{text-align:left}
 .rules{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:var(--fs-s);color:var(--mut);line-height:1.5}
 .gnote{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .mbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;font-size:var(--fs-m);color:var(--mut)}.mbar b{color:var(--p800);font-weight:600}
@@ -986,7 +987,7 @@ function combos(a,k,start=0,cur=[],out=[]){if(cur.length===k){out.push(cur.slice
    5. 마음에 안 들면 다시 섞기 */
 function trial(ps){
   const plays={},rests={},pc={},oc={},played=new Set(),warns=[];ps.forEach(p=>{plays[p.id]=0;rests[p.id]=0});
-  let pen=0,gn=0,bal=0;let freeN=0;const pat={};ps.forEach(p=>pat[p.id]={x:0,s:0,f:0});const rounds=[],t=timing(),start=toMin(S.start)+t.warm,fmt=S.format,tmOf=g=>fmt==='team'&&(g.tm||S.teamMode)==='vs';
+  let pen=0,gn=0,bal=0;let freeN=0;const pat={};ps.forEach(p=>pat[p.id]={x:0,s:0,f:0});const patMin=(g,k)=>Math.min(...ps.filter(p=>(p.g||'U')===g).map(p=>pat[p.id][k]));const rounds=[],t=timing(),start=toMin(S.start)+t.warm,fmt=S.format,tmOf=g=>fmt==='team'&&(g.tm||S.teamMode)==='vs';
   const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
   const rem=S.plan.map((g,i)=>i);
   const need=(type,f,m)=>type==='SW'?f>=1:type==='SM'?m>=1:type==='S'?f+m>=1:type==='WD'?f>=2:type==='MD'?m>=2:type==='SD'?f>=2||m>=2:type==='XD'?f>=1&&m>=1:f+m>=2;
@@ -1075,7 +1076,8 @@ function trial(ps){
           let pt=null;if(type==='AUTO'){const gs=X=>X.map(p=>p.g||'U').sort().join(''),a=gs(A),b=gs(B);
             pt=a==='FM'&&b==='FM'?'XD':a==='FF'&&b==='FF'?'WD':a==='MM'&&b==='MM'?'MD':'ANY';
             const k=pt==='XD'?'x':pt==='ANY'?'f':'s';x+=pt==='ANY'?((a==='FF'&&b==='MM')||(a==='MM'&&b==='FF')?900:600):0;
-            for(const p of [...A,...B])x+=pat[p.id][k]*90}
+            // 같은 성별끼리 비교해서, 이 종류를 남보다 이미 많이 친 사람이면 벌점 (누구는 혼복만, 누구는 동성만 치지 않게)
+            for(const p of [...A,...B]){const g=p.g||'U',d=pat[p.id][k]-patMin(g,k);if(d>=1)x+=d*400;if(k!=='f'){const o=pat[p.id][k==='x'?'s':'x'];if(pat[p.id][k]>=o)x+=(pat[p.id][k]-o+1)*70}}}
           // 성별 무관: 성별은 안 따지지만, 실력이 비슷하면 남남 대 여여보다 섞인 편을 조금 더 고른다
           if(type==='ANY'&&K===4){const gs=X=>X.map(p=>p.g).sort().join('');const ga=gs(A),gb=gs(B);if((ga==='MM'&&gb==='FF')||(ga==='FF'&&gb==='MM'))x+=45}
           // 원칙 4: 같은 파트너·같은 상대 반복 벌점 (반복 횟수 제곱)
@@ -1107,7 +1109,12 @@ function trial(ps){
   let pRep=0,oRep=0;for(const k in pc)pRep+=Math.max(0,pc[k]-1);for(const k in oc)if(k[0]!=='T')oRep+=Math.max(0,oc[k]-1);
   // 연속 휴식 횟수
   let dblRest=0;for(let r=1;r<rounds.length;r++)for(const id of rounds[r].rest)if(rounds[r-1].rest.includes(id))dblRest++;
-  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+freeN*2500+pen*.05};
+  // 사람마다 혼복·동성 횟수 차이: 둘 다 가능한 사람(자기 성별 4명 이상, 상대 성별 2명 이상)만 따진다
+  // 같은 성별끼리 혼복·동성 횟수가 1번 넘게 차이 나면 벌점
+  let tImb=0;for(const g of ['F','M'])for(const k of ['x','s']){const v=ps.filter(p=>p.g===g).map(p=>pat[p.id][k]);if(v.length){const d=Math.max(...v)-Math.min(...v);if(d>1)tImb+=(d-1)**2}}
+  // 둘 다 칠 수 있는 사람이 한 종류만 쳤으면 벌점 (혼복·동성 섞어 치기)
+  {const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2&&o.x+o.s>=2&&(!o.x||!o.s))tImb+=.25})}
+  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+freeN*2500+tImb*1800+pen*.05};
 }
 function generate(){
   if(!sumG()){toast('게임 수를 하나 이상 넣어 주세요');return null}
@@ -1219,7 +1226,7 @@ function renderResult(){
   const fr=R.fair,nop=m.format==='pair'||m.format==='single';
   $('#sum').innerHTML=`<dl class="kv"><div><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>코트</dt><dd>${esc(m.courtNames.map(cl).join(', '))}</dd></div><div><dt>인원</dt><dd>${Object.keys(P).length}명 · 1인당 ${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
     ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}
-    <details class="fair2"><summary>골고루 짜였는지 보기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p></details>`;
+    <details class="fair2"><summary>골고루 짜였는지 보기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
   $('#rWarn').innerHTML=(W.length?`<details class="adj"><summary>ⓘ 조정된 게임 ${ADJ.size}개</summary><ul>${W.map(w=>`<li>${w[0]}게임: ${esc(w[1])}</li>`).join('')}</ul></details>`:'')+(R.note?`<p class="adj">${esc(R.note)}</p>`:'');
@@ -1231,6 +1238,10 @@ function renderResult(){
   $('#stats').innerHTML=Object.keys(P).sort((a,b)=>R.plays[b]-R.plays[a]).map(id=>`<div class="st"><span>${esc(P[id].name)}</span><div class="bar"><i style="width:${R.plays[id]/mx*100}%"></i></div><em>${R.plays[id]}게임 · 휴식 ${R.rests[id]}</em></div>`).join('');
   renderStand();
 }
+function typeTable(){if(!R||R.meta.sport==='single'||R.meta.format==='pair')return '';const P=R.ps,t={};Object.keys(P).forEach(id=>t[id]={g:0,x:0,s:0,f:0,S:0});
+  R.rounds.forEach(rd=>rd.games.forEach(g=>[...g.A,...g.B].forEach(id=>{const o=t[id];if(!o)return;o.g++;if(g.type==='XD')o.x++;else if(g.type==='WD'||g.type==='MD')o.s++;else if(isS(g.type))o.S++;else o.f++})));
+  const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S);
+  return `<table class="ttab"><thead><tr><th></th><th>게임</th><th>혼복</th><th>동성</th>${hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}</tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td><td>${o.x}</td><td>${o.s}</td>${hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}</tr>`}).join('')}</tbody></table>`}
 const ppl=(id,sz=30)=>{const P=R.ps;return `<div class="p">${av(P[id],sz)}<span>${esc(P[id].name)}</span>${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
 function matchCard(g,ri){
   const m=R.meta,done=g.sa!==''&&g.sb!=='',wa=done&&+g.sa>+g.sb,wb=done&&+g.sb>+g.sa;

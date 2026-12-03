@@ -1,4 +1,4 @@
-// 복식 '자동' 게임: 라운드마다 코트에 나오는 사람의 남녀로 혼복·여복·남복·자유를 앱이 정하는지 확인
+// 복식 '자동' 게임 (같은 성별끼리 혼복·동성 횟수 차이 ≤1 포함): 라운드마다 코트에 나오는 사람의 남녀로 혼복·여복·남복·자유를 앱이 정하는지 확인
 // 실행: (cd app && python3 -m http.server 5173) 을 켜 두고 `node tests/e2e-court-mix.mjs`  (CHROME 환경변수로 크롬 경로 변경)
 import { chromium } from 'playwright';
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
@@ -29,12 +29,14 @@ for (const [courts, F, M, end, check] of CASES) {
       const t0 = 120 - 20; S.counts = { WD: 0, XD: 0, MD: 0, SD: 0, ANY: 0, AUTO: courts * Math.floor(((+end.slice(0, 2) - 19) * 60 - 20) / 30), PAIR: 0, SW: 0, SM: 0, S: 0 }; T.sumG(); T.buildPlan();
       const R = T.generate(), plays = Object.values(R.plays), ty = R.rounds.flatMap(rd => rd.games.map(g => g.type));
       const sm = ids => ids.reduce((t, id) => t + R.ps[id].ntrp, 0), diffs = R.rounds.flatMap(rd => rd.games.map(g => Math.abs(sm(g.A) - sm(g.B))));
-      return { rounds: R.rounds.map(rd => rd.games.map(g => g.type)), spread: Math.max(...plays) - Math.min(...plays), xd: ty.filter(t => t === 'XD').length, wd: ty.filter(t => t === 'WD').length, md: ty.filter(t => t === 'MD').length, same: ty.filter(t => t === 'WD' || t === 'MD').length, free: ty.filter(t => t === 'ANY').length, maxDiff: Math.max(...diffs), auto: ty.filter(t => t === 'AUTO').length };
+      const cnt = {}; R.rounds.forEach(rd => rd.games.forEach(g => [...g.A, ...g.B].forEach(id => { const o = cnt[id] = cnt[id] || { x: 0, s: 0 }; if (g.type === 'XD') o.x++; else if (g.type === 'WD' || g.type === 'MD') o.s++ })));
+      const imb = Math.max(0, ...['F', 'M'].flatMap(g => ['x', 's'].map(k => { const v = Object.entries(cnt).filter(([id]) => R.ps[id].g === g).map(([, o]) => o[k]); return v.length ? Math.max(...v) - Math.min(...v) : 0 })));
+      return { imb, rounds: R.rounds.map(rd => rd.games.map(g => g.type)), spread: Math.max(...plays) - Math.min(...plays), xd: ty.filter(t => t === 'XD').length, wd: ty.filter(t => t === 'WD').length, md: ty.filter(t => t === 'MD').length, same: ty.filter(t => t === 'WD' || t === 'MD').length, free: ty.filter(t => t === 'ANY').length, maxDiff: Math.max(...diffs), auto: ty.filter(t => t === 'AUTO').length };
     }, [courts, F, M, end]);
-    agg.runs++; const ok = r.spread <= 1 && r.auto === 0 && check(r); if (!ok) { agg.bad++; agg.ex = r } if (!agg.show) agg.show = r;
+    agg.runs++; const ok = r.spread <= 1 && r.auto === 0 && r.imb <= 1 && check(r); if (!ok) { agg.bad++; agg.ex = r } if (!agg.show) agg.show = r;
   }
   const ok = agg.bad <= 1; if (!ok) fail++;
   const r = agg.ex || agg.show;
-  console.log(ok ? '✓' : '✗', `${courts}코트 여${F}남${M}`, '|', r.rounds.map(x => '[' + x.map(t => N[t] || t).join(',') + ']').join(' '), `| 혼${r.xd} 여${r.wd} 남${r.md} 자유${r.free} | 게임 수 차이 ${r.spread} | 양 편 NTRP 차 최대 ${r.maxDiff}`, agg.bad ? `(10번 중 ${agg.bad}번 기준 미달)` : '');
+  console.log(ok ? '✓' : '✗', `${courts}코트 여${F}남${M}`, '|', r.rounds.map(x => '[' + x.map(t => N[t] || t).join(',') + ']').join(' '), `| 혼${r.xd} 여${r.wd} 남${r.md} 자유${r.free} | 게임 수 차이 ${r.spread} | 같은 성별끼리 혼복·동성 횟수 차이 최대 ${r.imb} | 양 편 NTRP 차 최대 ${r.maxDiff}`, agg.bad ? `(10번 중 ${agg.bad}번 기준 미달)` : '');
 }
 await b.close(); process.exit(fail ? 1 : 0);
