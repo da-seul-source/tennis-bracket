@@ -170,6 +170,26 @@ describe('초대 · 참여', () => {
     for (const k of ['host', 'co', 'pl', 'vw']) await assertSucceeds(getDoc(doc(D[k], `brackets/${B}/private/links`)));
     await assertFails(getDoc(doc(D.out, `brackets/${B}/private/links`)));
   });
+  test('운영자 초대 링크: 운영진만 만들고 읽는다. 그 링크로 들어오면 운영자', async () => {
+    await assertFails(dbx.makeCoInvite(D.pl, B));
+    const code = await dbx.makeCoInvite(D.host, B);
+    for (const k of ['host', 'co']) await assertSucceeds(getDoc(doc(D[k], `brackets/${B}/private/staffLinks`)));
+    for (const k of ['pl', 'vw', 'out']) await assertFails(getDoc(doc(D[k], `brackets/${B}/private/staffLinks`)));
+    await assertSucceeds(dbx.joinWithCode(D.out, who('out'), code));
+    const m = (await getDoc(doc(D.out, `brackets/${B}/members/out`))).data();
+    assert.equal(m.role, 'co'); assert.ok(m.coAt);
+  });
+  test('운영자 링크도 재발급하면 이전 코드는 못 쓴다. 운영자 코드로 주최자는 못 된다', async () => {
+    const old = await dbx.makeCoInvite(D.co, B);
+    await dbx.makeCoInvite(D.host, B);
+    await assertFails(setDoc(doc(D.out, `brackets/${B}/members/out`), {
+      uid: 'out', role: 'co', displayName: 'o', joinedAt: serverTimestamp(), coAt: serverTimestamp(), playerId: null, viaCode: old,
+    }));
+    const fresh = (await getDoc(doc(D.host, `brackets/${B}/private/staffLinks`))).data().co.code;
+    await assertFails(setDoc(doc(D.out, `brackets/${B}/members/out`), {
+      uid: 'out', role: 'host', displayName: 'o', joinedAt: serverTimestamp(), coAt: null, playerId: null, viaCode: fresh,
+    }));
+  });
   test('재발급·중지·공개 보기는 운영진만', async () => {
     await assertFails(dbx.regenerateCode(D.pl, B, 'player'));
     await assertFails(dbx.setInviteActive(D.pl, B, 'viewer', false));

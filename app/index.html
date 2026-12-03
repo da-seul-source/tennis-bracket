@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>테니스 대진</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -101,9 +101,9 @@ button.ghost{background:transparent;border-color:transparent;color:var(--mut);pa
 .span2{grid-column:span 2}.span3{grid-column:1/-1}
 @media(max-width:480px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g3 .span2{grid-column:1/-1}}
 label.f{display:grid;gap:5px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
-input,select,textarea{font:inherit;font-size:var(--fs-l);color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:10px;padding:0 11px;height:44px;width:100%}
+input,select,textarea{font:inherit;font-size:var(--fs-b);color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:10px;padding:0 11px;height:44px;width:100%}
 select{padding-right:6px}
-textarea{height:auto;min-height:84px;padding:10px 11px;resize:vertical}
+textarea{height:auto;min-height:108px;padding:10px 11px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--court);background:var(--card)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--court);outline-offset:2px}
 button,.btn{font:inherit;font-size:var(--fs-b);font-weight:700;cursor:pointer;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
@@ -440,10 +440,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .sheetb small{color:var(--mut);font-size:var(--fs-s);font-weight:400}
 [hidden]{display:none!important}
 .lbl{font-size:var(--fs-s);color:var(--mut);margin:16px 0 6px}
-.hact{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin:4px 0 14px}.hact>button{width:100%;height:52px}
+.meb{width:36px;height:36px;padding:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:var(--fs-b);background:var(--p50,#eef2ff);color:var(--p800,#1b44ad);border:1px solid var(--line)}.meb img{width:100%;height:100%;object-fit:cover}
+.hact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 14px}.hact>button{width:100%;height:48px}
 .joinb{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--p50,#eef2ff);color:var(--p800,#1b44ad);border:1px solid var(--p200,#c7d2fe);font-weight:600;border-radius:12px;font-size:var(--fs-b)}.joinb svg{width:18px;height:18px}
 .cfield{display:grid;gap:6px;font-size:var(--fs-s);color:var(--mut);font-weight:600}
-.cstep{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;height:52px}
+.cstep{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;height:44px}
 .cstep button{height:100%;border:0;border-radius:0;background:transparent;font-size:22px;color:var(--ink)}.cstep button:disabled{opacity:.3}
 .cstep b{text-align:center;font-size:var(--fs-xl);color:var(--ink);font-weight:800}
 .cfield small{font-weight:400;font-size:var(--fs-s)}.opt{font-weight:400;color:var(--mut);margin-left:4px}
@@ -509,9 +510,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
         <label class="f span2">날짜<input type="date" id="iDate"></label>
         <label class="f">시작<input type="time" id="iStart" step="300"></label>
         <label class="f">종료<input type="time" id="iEnd" step="300"></label>
-        <label class="f span2">테니스장<input id="iLoc" placeholder="예: 매헌 테니스장"></label>
+        <label class="f span2">테니스장<input id="iLoc" placeholder="예: 시민 테니스장"></label>
         <div class="f span2 cfield"><span>코트 수</span><div class="cstep"><button type="button" data-cd="-1" aria-label="코트 줄이기">−</button><b><span id="cN">2</span>면</b><button type="button" data-cd="1" aria-label="코트 늘리기">+</button></div><small class="mut" id="cHint"></small></div>
-        <label class="f span2"><span>코트 번호 <span class="opt">(선택)</span></span><input id="iCourts" placeholder="예: 3, 5" inputmode="numeric"></label>
+        <label class="f span2"><span>코트 번호 <span class="opt">(선택)</span></span><input id="iCourts" placeholder="비워 두면 1번, 2번 코트" inputmode="numeric"></label>
       </div>
     </section>
   </div>
@@ -523,13 +524,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
       <div class="seg wide" id="scaleSeg" style="margin-top:6px"><button data-v="ntrp">NTRP</button><button data-v="lv">레벨 1~10</button><button data-v="tier">3단계</button></div>
       <p class="legend" id="legend"></p>
       <form id="addF" class="addrow">
-        <input id="aName" placeholder="이름" maxlength="12" autocomplete="off" aria-label="이름">
+        <input id="aName" placeholder="예: 홍길동" maxlength="12" autocomplete="off" aria-label="이름">
         <select id="aG" aria-label="성별"><option value="F">여</option><option value="M">남</option></select>
         <select id="aSk" aria-label="실력"></select>
         <button class="pri" type="submit">추가</button>
       </form>
       <details class="more"><summary>여러 명 한 번에 붙여넣기</summary>
-        <textarea id="bulk" placeholder="다슬 여 3.0&#10;효기 남 구력자&#10;이름만 적어도 돼요"></textarea>
+        <textarea id="bulk" placeholder="한 줄에 한 명씩&#10;홍길동 남 3.0&#10;김영희 여 2.5&#10;이름만 적어도 돼요"></textarea>
         <button class="sm" id="bulkAdd">명단에 추가</button>
       </details>
       <div class="players" id="plist"></div>
@@ -555,12 +556,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
         <label class="f tyf">여복<input type="number" id="cWD" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyf">혼복<input type="number" id="cXD" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyf">남복<input type="number" id="cMD" min="0" max="40" inputmode="numeric"></label>
-        <label class="f tyS" data-k="ANY">자유<input type="number" id="cANY" min="0" max="40" inputmode="numeric"></label>
+        <label class="f tyS" data-k="ANY">성별 무관<input type="number" id="cANY" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyS" data-k="PAIR">페어전<input type="number" id="cPAIR" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyS" data-k="SW">여단<input type="number" id="cSW" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyS" data-k="SM">남단<input type="number" id="cSM" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyS" data-k="S">단식<input type="number" id="cS" min="0" max="40" inputmode="numeric"></label>
       </div>
+      <p class="mut s" id="tyHint" style="margin:8px 2px 0">성별 무관: 남녀 상관없이 실력만 보고 섞는 복식이에요.</p>
       <div class="readout" id="readout"></div>
       <div class="recg" id="recG" hidden></div>
       <p class="warn" id="cWarn"></p>
@@ -628,7 +630,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TYPES={WD:'여복',XD:'혼복',MD:'남복',ANY:'자유',PAIR:'페어전',SW:'여단',SM:'남단',S:'단식'};
+const TYPES={WD:'여복',XD:'혼복',MD:'남복',ANY:'성별 무관',PAIR:'페어전',SW:'여단',SM:'남단',S:'단식'};
 const isS=t=>t==='SW'||t==='SM'||t==='S';
 const tl=(t,f)=>f==='single'&&!isS(t)?({WD:'여단',MD:'남단',XD:'단식',ANY:'단식'}[t]):TYPES[t];
 const SPN={single:'단식',double:'복식',mixed:'단식+복식'},SCN={none:'순위 없음',ind:'개인 순위',pair:'페어 순위',team:'팀 순위'};
@@ -834,7 +836,7 @@ $('#recG').addEventListener('click',e=>{if(!e.target.closest('#recFit'))return;S
 $('#cWarn').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;FIX[+b.dataset.fix][1]();buildPlan();save();renderSettings();renderFmt();renderPlayers();toast('고쳤어요')});
 $('#iMode').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 function renderSettings(){
-  $('#iTitle').value=S.title;$('#iDate').value=S.date;$('#iStart').value=S.start;$('#iEnd').value=S.end;$('#iLoc').value=S.loc;$('#iCourts').value=S.courtNames.join(', ');$('#cN').textContent=S.courts;if(typeof recGames==='function')cHint();
+  $('#iTitle').value=S.title;$('#iDate').value=S.date;$('#iStart').value=S.start;$('#iEnd').value=S.end;$('#iLoc').value=S.loc;$('#iCourts').value=courtTxt();$('#iCourts').placeholder=courtPh();$('#cN').textContent=S.courts;if(typeof recGames==='function')cHint();
   for(const k of ['WD','XD','MD','ANY','PAIR','SW','SM','S'])$('#c'+k).value=S.counts[k]||0;$('#iWarm').value=S.warm;$('#iClean').value=S.clean;$('#iMode').value=S.mode;
   sumG();if(!S.plan.length||S.plan.length!==S.games)buildPlan();renderPlan();renderReadout();
 }
@@ -845,8 +847,10 @@ const bind=(id,key,num)=>$(id).addEventListener('input',e=>{let v=e.target.value
   if(key==='games'||key.startsWith('c.'))buildPlan();if(key==='games'||key.startsWith('c.')||key==='mode')renderPlan();save();renderReadout()});
 bind('#iTitle','title');bind('#iDate','date');bind('#iStart','start');bind('#iEnd','end');bind('#iLoc','loc');
 bind('#cWD','c.WD',1);bind('#cXD','c.XD',1);bind('#cMD','c.MD',1);bind('#cANY','c.ANY',1);bind('#cPAIR','c.PAIR',1);bind('#cSW','c.SW',1);bind('#cSM','c.SM',1);bind('#cS','c.S',1);bind('#iWarm','warm',1);bind('#iClean','clean',1);bind('#iMode','mode');
-$('#iCourts').addEventListener('input',e=>{const a=e.target.value.split(/[,\s/]+/).map(x=>x.replace(/번|코트/g,'').trim()).filter(Boolean).slice(0,8);S.courtNames=a.length?a:['1'];S.courts=S.courtNames.length;courtsChanged(false)});
-function setCourts(n){n=Math.max(1,Math.min(8,n));const a=S.courtNames.slice(0,n);let nx=Math.max(0,...a.map(x=>parseInt(x)||0));while(a.length<n){nx++;while(a.includes(String(nx)))nx++;a.push(String(nx))}S.courtNames=a;S.courts=n;$('#iCourts').value=a.join(', ');courtsChanged(true)}
+$('#iCourts').addEventListener('input',e=>{const a=e.target.value.split(/[,\s/]+/).map(x=>x.replace(/번|코트/g,'').trim()).filter(Boolean).slice(0,8);if(a.length){S.courtNames=a;S.courts=a.length}else S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));$('#iCourts').placeholder=courtPh();courtsChanged(false)});
+function setCourts(n){n=Math.max(1,Math.min(8,n));const a=courtTxt()?S.courtNames.slice(0,n):[];let nx=Math.max(0,...a.map(x=>parseInt(x)||0));while(a.length<n){nx++;while(a.includes(String(nx)))nx++;a.push(String(nx))}S.courtNames=a;S.courts=n;$('#iCourts').value=courtTxt();$('#iCourts').placeholder=courtPh();courtsChanged(true)}
+const courtTxt=()=>S.courtNames.every((x,i)=>x===String(i+1))?'':S.courtNames.join(', ');
+const courtPh=()=>'비워 두면 '+S.courtNames.map((_,i)=>i+1+'번').join(', ')+' 코트';
 function courtsChanged(){$('#cN').textContent=S.courts;document.querySelector('[data-cd="-1"]').disabled=S.courts<=1;document.querySelector('[data-cd="1"]').disabled=S.courts>=8;
   const t=timing();cHint();autoGames();save();renderReadout()}
 document.querySelector('.cstep').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b)setCourts(S.courts+ +b.dataset.cd)});
@@ -884,7 +888,8 @@ function renderFmt(){
   $('#teamOpts').style.display=S.format==='team'?'':'none';
   document.querySelectorAll('.tyf').forEach(x=>x.style.display=visK().includes(x.querySelector('input').id.slice(1))?'':'none');
   document.querySelectorAll('.tyS').forEach(x=>x.style.display=visK().includes(x.dataset.k)?'':'none');
-  $('#gHint').textContent=S.sport==='single'?'더한 만큼이 총 게임 수 · 단식은 성별 무관':S.format==='pair'?'더한 만큼이 총 게임 수예요':'더한 만큼이 총 게임 수 · 자유는 성별 무관';
+  $('#tyHint').hidden=!visK().includes('ANY');
+  $('#gHint').textContent=S.sport==='single'?'더한 만큼이 총 게임 수 · 단식은 성별 무관':S.format==='pair'?'더한 만큼이 총 게임 수예요':'더한 만큼이 총 게임 수 · 성별 무관은 남녀 상관없이 섞어서 복식';
   const mL=S.sport!=='single'&&S.partner==='rotate'?'편 짜는 방식':'상대 정하는 방식';$('#modeF').firstChild.textContent=mL;$('#gAdvS').textContent='몸풀기·뒷정리, '+mL+(S.format==='team'?', 팀 대진':'')+', 게임별 설정';
   $('#tmF').style.display=$('#tmHint').style.display=S.format==='team'?'':'none';$('#modeF').style.gridColumn=S.format==='team'?'':'1/-1';renderPlan();
   $('#iTeams').value=S.nTeams;$('#iTeamMode').value=S.teamMode;
@@ -1063,7 +1068,7 @@ function renderHome(){
   if(GUEST){$('#homeNote').textContent='공개 보기 링크로 보고 있어요. 점수를 넣으려면 초대 링크로 참여해 주세요.';$('#slist').innerHTML='';return}
   if(!CLOUD){$('#homeNote').textContent='';
     $('#slist').innerHTML=`<div class="empty" style="padding:32px 10px"><p>구글로 로그인하면 내 대진이 계정에 저장되고, 친구를 초대해 함께 점수를 넣을 수 있어요.</p><button id="loginBtn" class="pri" style="width:100%">구글로 로그인</button></div>`;return}
-  $('#homeNote').innerHTML=`${esc(myName())} 계정 · <button class="sm ghost" id="logoutBtn">로그아웃</button>`;
+  $('#homeNote').innerHTML='';if(!location.hash||location.hash==='#home')renderTopAct(false);
   $('#slist').innerHTML=(CL.length?CL.map(cloudItem).join(''):`<div class="empty" style="padding:24px 10px"><p>아직 대진이 없어요.<br>새로 만들거나, 받은 초대 링크로 참여해 보세요.</p></div>`);
 }
 $('#slist').addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),cl=e.target.closest('[data-cl]'),up=e.target.closest('[data-up]');
@@ -1076,7 +1081,7 @@ function needLogin(){modal(`<h3>로그인이 필요해요</h3><p>대진은 내 �
 window.addEventListener('hashchange',()=>{if(location.hash==='#setup'&&!CLOUD&&FS){location.hash='home';needLogin()}});
 $('#joinBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}joinDialog()});
 $('#newBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}S.step=0;S.editing=null;
-  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
+  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
 $('#bEdit').addEventListener('click',()=>{if(R.cfg)Object.assign(S,mig(structuredClone(R.cfg)));S.editing=R.id;S.sample=false;S.step=0;save();renderSettings();renderFmt();renderScale();renderStep();location.hash='setup'});
 const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);S={...S,...c};try{return generate()}finally{S=keep}};
 const done=async r=>{const keepCloud=R&&R.did&&(r.again||S.editing===R.id);
@@ -1113,8 +1118,10 @@ function showTab(){let h=location.hash.slice(1),t=TABS.includes(h)?h:'home';if((
   renderTopAct(ses);
   $('#sDock').style.display=t==='setup'?'':'none';$('#rDock').style.display=ses?'':'none'}
 const ICO_PPL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.4.2 4 1.8 4.5 4.6"/></svg>';
-function renderTopAct(ses){const on=ses&&R&&R.did&&R.role!=='guest';$('#topAct').innerHTML=on?`<button class="tbtn" id="memBtn" aria-label="멤버">${ICO_PPL}멤버</button><button class="tbtn pri" id="invBtn">+ 초대</button>`:''}
-$('#topAct').addEventListener('click',e=>{if(e.target.closest('#memBtn'))membersSheet();if(e.target.closest('#invBtn'))inviteSheet()});
+function renderTopAct(ses){const on=ses&&R&&R.did&&R.role!=='guest',home=!location.hash||location.hash==='#home';
+  if(home&&CLOUD&&!GUEST&&USER){$('#topAct').innerHTML=`<button class="meb" id="meBtn" aria-label="내 계정">${USER.photoURL?`<img src="${esc(USER.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc(myName().slice(0,1))}</button>`;return}
+  $('#topAct').innerHTML=on?`<button class="tbtn" id="memBtn" aria-label="멤버">${ICO_PPL}멤버</button><button class="tbtn pri" id="invBtn">+ 초대</button>`:''}
+$('#topAct').addEventListener('click',e=>{if(e.target.closest('#meBtn')){modal(`<h3>내 계정</h3><p><b>${esc(myName())}</b><br><span class="mut s">${esc(USER.email||'')}</span></p><p class="mut s">구글 계정에 등록된 이름이에요. 같은 대진의 멤버에게 이 이름으로 보여요.</p><div class="row" style="justify-content:space-between;margin-top:14px"><button class="ghost" id="logoutBtn">로그아웃</button><button id="mClose">닫기</button></div>`);$('#mClose').onclick=closeModal;return}if(e.target.closest('#memBtn'))membersSheet();if(e.target.closest('#invBtn'))inviteSheet()});
 addEventListener('hashchange',()=>{showTab();window.scrollTo(0,0)});
 $('#logo').innerHTML=clayBall(32,32,24);
 
@@ -1466,7 +1473,11 @@ async function pushCloud({clearScores}={}){if(!R||!R.did||!isAdm())return;
   }catch(e){console.error(e);toast('저장하지 못했어요. 운영진만 대진을 바꿀 수 있어요')}}
 
 async function loadLinks(){if(!R||!R.did||!['host','co','player','viewer'].includes(R.role)){if(R)R.links=null;return}
-  const l=await fget(`brackets/${R.did}/private/links`);R.links=l;R.codes=l?{player:l.player.code,viewer:l.viewer.code}:{}}
+  const l=await fget(`brackets/${R.did}/private/links`);
+  if(l&&isAdm()){let st=await fget(`brackets/${R.did}/private/staffLinks`);
+    if(!st){try{const c=rcode(),w=FS.writeBatch(DB);w.set(D(`brackets/${R.did}/private/staffLinks`),{co:{code:c,active:true,expiresAt:null}});w.set(D('invites/'+c),{bracketId:R.did,role:'co',title:metaOf(R).title,date:metaOf(R).date,createdAt:TS()});await w.commit();st={co:{code:c,active:true,expiresAt:null}}}catch(e){console.error(e)}}
+    if(st)l.co=st.co}
+  R.links=l;R.codes=l?{player:l.player.code,viewer:l.viewer.code}:{}}
 async function loadNames(did){if(GUEST)return [];try{const s=await FS.getDocs(C(`brackets/${did}/members`));const ms=s.docs.map(d=>({id:d.id,...d.data()}));ms.forEach(x=>NAMES[x.id]=x.displayName||'');return ms}catch(e){return []}}
 
 async function openCloud(did,{quiet}={}){
@@ -1525,7 +1536,7 @@ function joinDialog(pre){
     const m=await fget(`brackets/${iv.bracketId}/members/${ME}`);
     $('#jInfo').innerHTML=`<div class="kv" style="background:var(--soft)"><div><dt>대진</dt><dd>${esc(iv.title||'테니스')}</dd></div><div><dt>날짜</dt><dd>${esc(wd(iv.date))}</dd></div><div style="grid-column:1/-1"><dt>${m?'이미 멤버예요':'초대받은 역할'}</dt><dd>${m?ROLE[m.role]+'(으)로 들어가요':ROLE[iv.role]+'로 초대됐어요'}</dd></div></div>`;
     $('#jGo').textContent=m?'들어가기':'참여하기';
-    $('#jGo').onclick=async()=>{try{if(!m)await FS.setDoc(D(`brackets/${iv.bracketId}/members/${ME}`),{uid:ME,role:iv.role,displayName:myName(),photoURL:USER.photoURL||null,joinedAt:TS(),coAt:null,playerId:null,viaCode:code});closeModal();
+    $('#jGo').onclick=async()=>{try{if(!m)await FS.setDoc(D(`brackets/${iv.bracketId}/members/${ME}`),{uid:ME,role:iv.role,displayName:myName(),photoURL:USER.photoURL||null,joinedAt:TS(),coAt:iv.role==='co'?TS():null,playerId:null,viaCode:code});closeModal();
       if(await openCloud(iv.bracketId)){location.hash='bracket';showTab();loadHome();toast(m?'대진으로 들어왔어요':'참여했어요. 선수 명단에 내 이름이 있으면 멤버에서 "이게 나예요"를 골라 주세요')}}catch(e){$('#jInfo').innerHTML='<p class="warn">참여하지 못했어요. 초대가 멈췄거나 기간이 지났을 수 있어요.</p>'}}};
   $('#jGo').onclick=check;if(pre)check()}
 let PENDING_JOIN=null;
@@ -1537,11 +1548,11 @@ const invText=(role,c)=>role==='public'?`🎾 ${R.meta.title||'테니스'} (${wd
 async function copyMsg(t,ok){try{await navigator.clipboard.writeText(t);toast(ok);return true}catch(e){modal(`<h3>복사할 글</h3><p>길게 눌러 복사하세요.</p><textarea style="min-height:140px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end"><button id="mClose">닫기</button></div>`);$('#mClose').onclick=closeModal}}
 async function regenLink(role){const b=R.did,L=R.links,c=rcode(),w=FS.writeBatch(DB);
   if(role==='public'){w.update(D(`brackets/${b}/private/links`),{'public.code':c});w.update(D('brackets/'+b),{updatedAt:TS(),updatedBy:ME})}
-  else{w.update(D(`brackets/${b}/private/links`),{[role+'.code']:c,[role+'.active']:true});w.delete(D('invites/'+L[role].code));w.set(D('invites/'+c),{bracketId:b,role,title:metaOf(R).title,date:metaOf(R).date,createdAt:TS()})}
+  else{w.update(D(`brackets/${b}/private/${role==='co'?'staffLinks':'links'}`),{[role+'.code']:c,[role+'.active']:true});w.delete(D('invites/'+L[role].code));w.set(D('invites/'+c),{bracketId:b,role,title:metaOf(R).title,date:metaOf(R).date,createdAt:TS()})}
   await w.commit();await loadLinks()}
 async function inviteSheet(){if(!R||!R.did||GUEST)return;await loadLinks();const L=R.links;if(!L){toast('초대 링크를 불러오지 못했어요');return}
   const opt=(k,t,d)=>L[k].active?`<button data-sh="${k}"><span>${t}</span><small>${d}</small></button>`:`<button disabled><span>${t}</span><small>운영진이 이 초대를 멈춰 뒀어요</small></button>`;
-  modal(`<h3>친구 초대하기</h3><p class="mut s">링크를 카톡으로 보내면, 받은 사람이 구글 로그인 후 바로 들어와요.</p><div class="sheetb">${opt('player','참가자로 초대','같이 점수를 넣어요')}${opt('viewer','관전자로 초대','일정과 결과만 봐요')}${L.public.enabled?`<button data-sh="public"><span>로그인 없이 보기 링크</span><small>누구나 일정과 결과만 봐요</small></button>`:''}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button id="mClose">닫기</button></div>`);
+  modal(`<h3>친구 초대하기</h3><p class="mut s">링크를 카톡으로 보내면, 받은 사람이 구글 로그인 후 바로 들어와요.</p><div class="sheetb">${L.co?opt('co','운영자로 초대','대진을 같이 관리해요 (운영진에게만 보여요)'):''}${opt('player','참가자로 초대','같이 점수를 넣어요')}${opt('viewer','관전자로 초대','일정과 결과만 봐요')}${L.public.enabled?`<button data-sh="public"><span>로그인 없이 보기 링크</span><small>누구나 일정과 결과만 봐요</small></button>`:''}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button id="mClose">닫기</button></div>`);
   $('#mClose').onclick=closeModal;
   $('#mdBox').querySelectorAll('[data-sh]').forEach(b=>b.onclick=async()=>{const k=b.dataset.sh,t=invText(k,L[k].code);
     if(navigator.share){try{await navigator.share({title:R.meta.title||'테니스 대진',text:t});closeModal();return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -1556,7 +1567,7 @@ async function membersSheet(){
   const pubRow=()=>`<div class="inv"><div><b>공개 보기 링크</b><small>${L.public.enabled?'켜짐 · 로그인 없이 일정·결과를 봐요':'꺼짐'}</small></div>${L.public.enabled?`<button class="sm" data-inv="public">링크 복사</button>`:''}${adm?`<button class="sm${L.public.enabled?' ghost':''}" data-pub="${L.public.enabled?0:1}">${L.public.enabled?'끄기':'켜기'}</button>${L.public.enabled?'<button class="sm ghost" data-re="public">재발급</button>':''}`:''}</div>`;
   modal(`<h3>멤버 ${ms.length}명</h3>
     <button class="pri" id="invOpen" style="width:100%;margin-bottom:6px">친구 초대하기</button>
-    ${L&&adm?`<p class="lbl">초대 링크 관리 (운영진)</p>${invRow('player')}${invRow('viewer')}${pubRow()}<p class="mut s" style="margin:6px 0 0">재발급하면 이전 링크는 바로 못 써요. 이미 들어온 멤버는 그대로예요.</p>`:''}
+    ${L&&adm?`<p class="lbl">초대 링크 관리 (운영진)</p>${L.co?invRow('co'):''}${invRow('player')}${invRow('viewer')}${pubRow()}<p class="mut s" style="margin:6px 0 0">재발급하면 이전 링크는 바로 못 써요. 이미 들어온 멤버는 그대로예요.</p>`:''}
     <p class="lbl">멤버</p><div class="mlist">${ms.map(row).join('')}</div>
     <details class="more" style="margin-top:8px"><summary>역할마다 할 수 있는 것</summary><ul class="rolel"><li><b>주최자</b>대진을 만든 사람. 다시 짜기·삭제, 역할 바꾸기, 주최자 넘기기</li><li><b>운영자</b>주최자를 돕는 사람. 다시 짜기, 초대 링크 관리, 참가자↔관전자 바꾸기, 끝난 경기 점수 수정</li><li><b>참가자</b>점수를 넣고 고쳐요</li><li><b>관전자</b>일정과 결과를 봐요. 친구 초대는 할 수 있어요</li></ul></details>
     ${R.role!=='viewer'?`<p class="lbl">이게 나예요</p><select id="pidSel"><option value="">선수 명단에서 내 이름 고르기</option>${Object.values(P).map(p=>`<option value="${esc(p.id)}"${R.pid===p.id?' selected':''}${linked[p.id]&&linked[p.id]!==ME?' disabled':''}>${esc(p.name)}${linked[p.id]&&linked[p.id]!==ME?' (연결됨)':''}</option>`).join('')}</select>`:''}
@@ -1566,7 +1577,7 @@ async function membersSheet(){
   $('#mClose').onclick=closeModal;$('#invOpen').onclick=inviteSheet;
   $('#mdBox').querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const k=b.dataset.inv;copyMsg(invText(k,L[k].code),k==='public'?'공개 보기 링크를 복사했어요':'초대 글을 복사했어요. 단톡방에 붙여넣어 주세요')});
   $('#mdBox').querySelectorAll('[data-re]').forEach(b=>b.onclick=async()=>{try{await regenLink(b.dataset.re);toast('새 링크를 만들었어요. 이전 링크는 이제 못 써요');membersSheet()}catch(e){fail(e)}});
-  $('#mdBox').querySelectorAll('[data-stop],[data-go]').forEach(b=>b.onclick=async()=>{const k=b.dataset.stop||b.dataset.go,on=!!b.dataset.go;try{await FS.updateDoc(D(`brackets/${did}/private/links`),{[k+'.active']:on});toast(on?'초대를 다시 켰어요':'초대를 멈췄어요');membersSheet()}catch(e){fail(e)}});
+  $('#mdBox').querySelectorAll('[data-stop],[data-go]').forEach(b=>b.onclick=async()=>{const k=b.dataset.stop||b.dataset.go,on=!!b.dataset.go;try{await FS.updateDoc(D(`brackets/${did}/private/${k==='co'?'staffLinks':'links'}`),{[k+'.active']:on});toast(on?'초대를 다시 켰어요':'초대를 멈췄어요');membersSheet()}catch(e){fail(e)}});
   $('#mdBox').querySelectorAll('[data-pub]').forEach(b=>b.onclick=async()=>{const on=b.dataset.pub==='1';try{const w=FS.writeBatch(DB);w.update(D(`brackets/${did}/private/links`),{'public.enabled':on});w.update(D('brackets/'+did),{updatedAt:TS(),updatedBy:ME});await w.commit();toast(on?'공개 보기를 켰어요':'공개 보기를 껐어요. 링크로는 더 못 봐요');membersSheet()}catch(e){fail(e)}});
   $('#mdBox').querySelectorAll('[data-mr]').forEach(s=>s.onchange=async()=>{const id=s.dataset.mr,v=s.value,p=`brackets/${did}/members/${id}`;if(!v)return;
     try{if(v==='kick'){await FS.deleteDoc(D(p));toast('내보냈어요. 다시 못 들어오게 하려면 초대 링크를 재발급하세요')}
@@ -1584,7 +1595,10 @@ async function membersSheet(){
     $('#mOk').onclick=async()=>{unsub();try{await FS.updateDoc(D('brackets/'+did),{deletedAt:TS(),updatedAt:TS(),updatedBy:ME})}catch(e){return fail(e)}R=null;closeModal();location.hash='home';loadHome();renderResult();toast('대진을 삭제했어요')}});
 }
 /* 예전에 이 기기에만 저장했던 대진은 로그인하면 내 계정으로 자동으로 옮긴다 */
-async function migrateLocal(){if(!LIST.length)return;let n=0;for(const r of [...LIST]){try{await createCloud(r,{withScores:true});LIST.splice(LIST.indexOf(r),1);n++}catch(e){console.error(e)}}
+let MIGRATING=false;
+// 로그인 이벤트가 두 번 와도 한 번만 옮기게: 잠그고, 옮기기 전에 목록에서 먼저 뺀다(실패하면 되돌림)
+async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;let n=0;const todo=LIST.splice(0);saveList();
+  try{for(const r of todo){try{await createCloud(r,{withScores:true});n++}catch(e){console.error(e);LIST.push(r)}}}finally{MIGRATING=false}
   saveList();try{localStorage.removeItem('tbk1r')}catch(e){}if(R&&!R.did){R=null;renderResult()}if(n){toast(`이 폰에 있던 대진 ${n}개를 내 계정으로 옮겼어요`);await loadHome()}}
 
 /* 시작 */

@@ -22,6 +22,10 @@ service cloud.firestore {
     function bracketPath(b) { return /databases/$(database)/documents/brackets/$(b); }
     function memberPath(b, u) { return /databases/$(database)/documents/brackets/$(b)/members/$(u); }
     function linksPath(b) { return /databases/$(database)/documents/brackets/$(b)/private/links; }
+    function staffLinksPath(b) { return /databases/$(database)/documents/brackets/$(b)/private/staffLinks; }
+    // 역할별 초대 코드가 들어 있는 문서: 운영자 초대는 운영진만 읽는 staffLinks, 나머지는 links
+    function codeDocAfter(b, role) { return role == 'co' ? getAfter(staffLinksPath(b)) : getAfter(linksPath(b)); }
+    function codeDoc(b, role) { return role == 'co' ? get(staffLinksPath(b)) : get(linksPath(b)); }
     function guestPath(b, u) { return /databases/$(database)/documents/brackets/$(b)/guests/$(u); }
 
     // 읽기용: 지금 상태 기준
@@ -81,8 +85,8 @@ service cloud.firestore {
       allow list: if false;
       allow create: if staffAfter(request.resource.data.bracketId)
         && request.resource.data.keys().hasOnly(['bracketId', 'role', 'title', 'date', 'createdAt'])
-        && request.resource.data.role in ['player', 'viewer']
-        && getAfter(linksPath(request.resource.data.bracketId)).data[request.resource.data.role].code == code;
+        && request.resource.data.role in ['co', 'player', 'viewer']
+        && codeDocAfter(request.resource.data.bracketId, request.resource.data.role).data[request.resource.data.role].code == code;
       allow update: if staffAfter(resource.data.bracketId)
         && changed().hasOnly(['title', 'date']);
       allow delete: if staffAfter(resource.data.bracketId);
@@ -155,10 +159,10 @@ service cloud.firestore {
         }
 
         function joinCodeOk(role, code) {
-          return get(linksPath(b)).data[role].active == true
-            && get(linksPath(b)).data[role].code == code
-            && (get(linksPath(b)).data[role].expiresAt == null
-                || request.time < get(linksPath(b)).data[role].expiresAt);
+          return codeDoc(b, role).data[role].active == true
+            && codeDoc(b, role).data[role].code == code
+            && (codeDoc(b, role).data[role].expiresAt == null
+                || request.time < codeDoc(b, role).data[role].expiresAt);
         }
 
         allow read: if isMember(b) && (alive(b) || isHost(b));
@@ -170,12 +174,14 @@ service cloud.firestore {
           && !exists(bracketPath(b))
           && getAfter(bracketPath(b)).data.ownerUid == uid();
 
-        // (2) 초대 코드로 참여: 참가자/관전자 링크만. 공동 운영자는 링크로 만들지 않는다.
+        // (2) 초대 코드로 참여: 운영자·참가자·관전자 링크. 운영자는 coAt(승계 순서)에 지금 시각을 넣는다.
         allow create: if isAccount() && memberId == uid()
           && validMember(request.resource.data)
-          && request.resource.data.role in ['player', 'viewer']
+          && request.resource.data.role in ['co', 'player', 'viewer']
           && request.resource.data.playerId == null
-          && request.resource.data.coAt == null
+          && (request.resource.data.role == 'co'
+              ? request.resource.data.coAt == request.time
+              : request.resource.data.coAt == null)
           && alive(b)
           && joinCodeOk(request.resource.data.role, request.resource.data.viaCode);
 
@@ -244,6 +250,16 @@ service cloud.firestore {
           && request.resource.data.public.enabled is bool
           && optTime(request.resource.data.player.expiresAt)
           && optTime(request.resource.data.viewer.expiresAt);
+        allow delete: if isHost(b) && !alive(b);
+      }
+      // 운영자 초대 코드: 운영진(주최자·운영자)만 읽고 만든다. { co:{code,active,expiresAt} }
+      match /private/staffLinks {
+        allow read: if roleIn(b, ['host', 'co']) && alive(b);
+        allow create, update: if staffAfter(b) && aliveAfter(b)
+          && request.resource.data.keys().hasOnly(['co'])
+          && request.resource.data.co.code is string && request.resource.data.co.code.size() >= 16
+          && request.resource.data.co.active is bool
+          && optTime(request.resource.data.co.expiresAt);
         allow delete: if isHost(b) && !alive(b);
       }
 

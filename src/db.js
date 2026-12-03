@@ -19,6 +19,7 @@ const P = {
   bracket: (b) => `brackets/${b}`,
   member: (b, u) => `brackets/${b}/members/${u}`,
   links: (b) => `brackets/${b}/private/links`,
+  staffLinks: (b) => `brackets/${b}/private/staffLinks`,
   guest: (b, u) => `brackets/${b}/guests/${u}`,
   player: (b, p) => `brackets/${b}/players/${p}`,
   match: (b, m) => `brackets/${b}/matches/${m}`,
@@ -91,7 +92,7 @@ export async function joinWithCode(db, me, code) {
   const batch = writeBatch(db);
   batch.set(ref, {
     uid: me.uid, role: inv.role, displayName: me.displayName || '', photoURL: me.photoURL || null,
-    joinedAt: serverTimestamp(), coAt: null, playerId: null, viaCode: code,
+    joinedAt: serverTimestamp(), coAt: inv.role === 'co' ? serverTimestamp() : null, playerId: null, viaCode: code,
   });
   await batch.commit();
   return { bracketId: inv.bracketId, role: inv.role, already: false };
@@ -212,3 +213,17 @@ export async function softDeleteBracket(db, myUid, bracketId) {
 }
 
 export { deleteField };
+
+/** 운영자 초대 링크 만들기(또는 재발급). 운영진만. 코드는 운영진만 읽는 private/staffLinks 에 둔다. */
+export async function makeCoInvite(db, bracketId) {
+  const ref = doc(db, P.staffLinks(bracketId));
+  const cur = await getDoc(ref);
+  const b = (await getDoc(doc(db, P.bracket(bracketId)))).data();
+  const code = newCode();
+  const batch = writeBatch(db);
+  batch.set(ref, { co: { code, active: true, expiresAt: null } });
+  if (cur.exists()) batch.delete(doc(db, P.invite(cur.data().co.code)));
+  batch.set(doc(db, P.invite(code)), { bracketId, role: 'co', title: b.title, date: b.date, createdAt: serverTimestamp() });
+  await batch.commit();
+  return code;
+}

@@ -7,7 +7,8 @@ users/{uid}                              사용자 (본인만)
 invites/{code}                           초대 코드 조회 (코드를 아는 사람만 단건 조회)
 brackets/{bracketId}                     대진
   members/{uid}                          멤버십 = 역할
-  private/links                          초대·공개 링크 코드 (비밀)
+  private/links                          초대·공개 링크 코드 (멤버 누구나 읽음)
+  private/staffLinks                     운영자 초대 링크 코드 (운영진만 읽음)
   guests/{anonUid}                       공개 보기 통행증 (익명 게스트)
   players/{playerId}                     선수 (대진 안의 이름, 계정과 별개)
   matches/{matchId}                      경기 일정 한 줄 + 점수
@@ -60,6 +61,10 @@ brackets/{bracketId}                     대진
 | viaCode | string \| null | 들어올 때 쓴 초대 코드 (규칙이 대조) |
 
 내 대진 목록: `collectionGroup('members').where('uid', '==', 내 uid)` → 각 대진 문서를 `get`.
+
+## brackets/{b}/private/staffLinks
+
+`{ co: { code, active, expiresAt } }`. 운영자 초대 코드. 주최자·운영자만 읽고 만들고 재발급한다. 이 코드로 들어오면 `role: co`, `coAt` 은 들어온 시각.
 
 ## brackets/{b}/private/links
 링크 코드. 멤버는 관전자까지 누구나 읽어서 링크를 공유할 수 있다. 게스트와 외부인은 못 읽는다.
