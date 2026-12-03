@@ -452,6 +452,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .sub2,#rkCtl .lb,.rl small,.more summary,.legend,.tbox .tl>b,.tbox .tp,.rest b,.adj summary{font-weight:500}
 .tb th{font-weight:500}.tb td{font-weight:400}
 .icob{width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--p800);flex:none;margin-right:-6px}
+.sumc{background:var(--card);border-radius:14px;margin:6px 0 4px}.sumc>summary{list-style:none;cursor:pointer;display:grid;gap:4px;padding:12px 40px 12px 14px;position:relative}.sumc>summary::-webkit-details-marker{display:none}
+.sumc>summary::after{content:'';position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:translateY(-70%) rotate(45deg)}.sumc[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.sumc .sl{display:flex;gap:8px;align-items:baseline;min-width:0;font-size:var(--fs-s);color:var(--ink);line-height:1.45}.sumc .sl>span{min-width:0;overflow-wrap:anywhere}.sumc .sl i{font-style:normal;flex:none;font-size:var(--fs-xs);font-weight:700;color:var(--acc,#5468c9);background:var(--soft);border-radius:6px;padding:1px 6px}
+.sumc .nw{display:inline;font-weight:400;white-space:nowrap;color:var(--ink);font-size:inherit}.sumc[open]{padding-bottom:4px}.sumc[open] .kv{background:var(--soft);margin:0 10px 8px}.sumc .sech{font-size:var(--fs-s);margin:4px 14px 6px;color:var(--mut)}
+.exl{display:flex;align-items:baseline;gap:10px;padding:2px 2px 0}.exl b{font-size:var(--fs-b);color:var(--ink)}.exl span{font-size:var(--fs-s);color:var(--mut)}
+#bHead .sech{margin-top:14px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;background:var(--card);border-radius:14px;padding:14px}
 .kv div{min-width:0}.kv div.w{grid-column:1/-1}#modeC .fopt{text-align:left;justify-items:start;min-height:0;padding:12px 14px}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
 .oldn{margin:10px 2px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:var(--fs-m);color:var(--ink)}
@@ -461,7 +467,7 @@ body.editing #rDock{display:none!important}
 #editBar{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--p600);color:#fff;font-size:var(--fs-m)}#editBar[hidden]{display:none}#editBar button{height:34px;padding:0 14px;background:#fff;color:var(--p800);border:0;font-weight:700;border-radius:10px}
 .ct.edit .p{border:1px dashed var(--p400,#8ea0ee);border-radius:8px;padding:0 6px;cursor:pointer}
 .swl{display:grid;gap:6px;max-height:55vh;overflow:auto}.swl button{display:flex;align-items:center;gap:8px;justify-content:flex-start;height:auto;min-height:44px;padding:8px 10px;font-weight:500}.swl small{margin-left:auto;color:var(--mut);font-size:var(--fs-xs)}.swl .lbl3{font-size:var(--fs-xs);color:var(--mut);margin:6px 2px 0}
-.ntc{background:#fff8e6;border:1px solid #f3dfae;border-radius:14px;padding:10px 14px;margin:6px 0 4px}.nth{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:#9a6b12}.nth b{font-size:var(--fs-s);color:#8a5a00}.nth .sm{margin-left:auto;height:28px;padding:0 10px}.ntc p{margin:4px 0 0;font-size:var(--fs-b);color:var(--ink);white-space:pre-wrap;word-break:break-word}.ntadd{width:100%;height:40px;margin:6px 0 0;border:1px dashed var(--line);background:transparent;color:var(--mut);font-weight:500;border-radius:12px}
+.ntc{background:#fff8e6;border:1px solid #f3dfae;border-radius:14px;padding:10px 14px;margin:6px 0 4px}.nth{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:#9a6b12}.nth b{font-size:var(--fs-s);color:#8a5a00}.nth .sm{margin-left:auto;height:28px;padding:0 10px}.ntc p{margin:4px 0 0;font-size:var(--fs-b);color:var(--ink);white-space:pre-wrap;word-break:break-word}.ntadd{height:30px;padding:0 12px;margin:2px 0 0;border:1px dashed var(--line);background:transparent;color:var(--mut);font-size:var(--fs-s);font-weight:500;border-radius:999px}
 .st-keep{background:#e7f6ec!important;color:#1d7a43!important}.st-exp{background:#fff1e6!important;color:#b45309!important}
 .sech{font-size:var(--fs-l);font-weight:700;color:var(--ink);margin:18px 2px 8px}#sum .sech:first-child{margin-top:4px}.fair2 summary{list-style:none}.fair2 summary::-webkit-details-marker{display:none}.fair2 summary{justify-content:space-between}.fair2 summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 8px}.fair2[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .fair2{margin:0 2px 4px;background:var(--card);border-radius:12px;padding:2px 12px;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
@@ -1340,14 +1346,18 @@ function renderResult(){
   const fr=R.fair,nop=m.format==='pair'||m.format==='single';
   const ids=Object.keys(P),nF=ids.filter(id=>P[id].g==='F').length,nM=ids.filter(id=>P[id].g==='M').length,cN=m.courtNames.length;
   renderNotice();
-  $('#sum').innerHTML=`<h3 class="sech">경기 일정</h3><dl class="kv"><div class="w"><dt>테니스장</dt><dd>${esc(m.loc||'정하지 않음')}</dd></div><div><dt>코트</dt><dd>${cN}코트 · ${esc(m.courtNames.map(cs).join(', '))}</dd></div><div><dt>인원</dt><dd>${ids.length}명${nF||nM?` · 여 ${nF} 남 ${nM}`:''}</dd></div></dl>
-    <h3 class="sech">게임 정보</h3><dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>1인당</dt><dd>${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
+  const J=a=>a.filter(Boolean).map(x=>`<b class="nw">${x}</b>`).join(' · ');
+  // 경기 일정·게임 정보: 평소엔 두 줄 요약, 누르면 자세히 (대진표가 첫 화면에 보이게)
+  const crt=`${cN}코트${m.courtNames.length?` (${esc(m.courtNames.map(cs).join(', '))})`:''}`,ppl=`${ids.length}명${nF||nM?` (여${nF} 남${nM})`:''}`,per1=`1인당 ${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임`;
+  $('#sum').innerHTML=`<details class="sumc"><summary><span class="sl"><i>일정</i><span>${J([m.loc?esc(m.loc):'',crt,ppl])}</span></span><span class="sl"><i>게임</i><span>${J([...esc(fmtLabel(m)).split(' · '),per1,`게임당 ${m.slot}분`])}</span></span></summary>
+    <h3 class="sech">경기 일정</h3><dl class="kv"><div class="w"><dt>테니스장</dt><dd>${esc(m.loc||'정하지 않음')}</dd></div><div><dt>코트</dt><dd>${cN}코트 · ${esc(m.courtNames.map(cs).join(', '))}</dd></div><div><dt>인원</dt><dd>${ids.length}명${nF||nM?` · 여 ${nF} 남 ${nM}`:''}</dd></div></dl>
+    <h3 class="sech">게임 정보</h3><dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>1인당</dt><dd>${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div>${+m.warm||+m.clean?`<div class="w"><dt>시간</dt><dd>${+m.warm?`몸풀기 ${+m.warm}분`:''}${+m.warm&&+m.clean?' · ':''}${+m.clean?`뒷정리 ${+m.clean}분`:''}</dd></div>`:''}</dl></details>
     ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}`;
   $('#bHead').innerHTML=`<h3 class="sech">대진표</h3><details class="fair2"><summary>골고루 짜였는지 확인하기</summary>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
   $('#rWarn').innerHTML=!m.eng&&(R.role==='host'||R.role==='co')&&!(R.cfg&&R.cfg.per)?'<p class="oldn">예전 규칙으로 짠 대진이에요. 아래 <b>다시 짜기</b>를 누르면 혼복·동성이 사람마다 고르게 새로 짜요.</p>':'';
-  const EX=extras(m),exRow=e=>e?`<article class="round ex"><div class="rt"><b>${fmt(e.t0)} – ${fmt(e.t1)}</b></div><div class="exb">${e.label}</div></article>`:'';
+  const EX=extras(m),exRow=e=>e?`<article class="round ex"><div class="exl"><b>${fmt(e.t0)} – ${fmt(e.t1)}</b><span>${e.label} ${e.t1-e.t0}분</span></div></article>`:'';
   $('#rounds').innerHTML=exRow(EX.pre)+R.rounds.map((r,ri)=>`<article class="round"><div class="rt"><b>${fmt(r.t0)} – ${fmt(r.t1)}</b><span>${ri+1}라운드</span></div>
     <div class="courts">${r.games.map(g=>matchCard(g,ri)).join('')||'<p class="mut s">게임 없음</p>'}</div>
     ${r.rest.length?`<div class="rest">휴식 <b>${r.rest.map(id=>esc(P[id].name)).join(', ')}</b></div>`:''}</article>`).join('')+exRow(EX.post);
