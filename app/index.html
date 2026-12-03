@@ -369,8 +369,9 @@ button.go:active{transform:none;box-shadow:none;opacity:.85}
 .gen{background:var(--ink);color:var(--card)}
 .gen p{color:color-mix(in srgb,var(--card) 70%,transparent)}
 .gen .pg i{background:var(--card)}
-.ct .tm{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}.ct .tm.b{justify-content:flex-end}
-.ct .tm .p{min-height:28px;font-size:var(--fs-b)}.ct .tm .p{gap:3px}.ct .tm .p+.p::before{content:"·";color:var(--mut);margin-right:1px}
+/* 한 편의 두 사람은 항상 위아래로: 좁은 폰에서도 줄이 쪼개지지 않게 */
+.ct .tm{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}.ct .tm.b{align-items:flex-end}
+.ct .tm .p{min-height:26px;font-size:var(--fs-b);gap:4px;max-width:100%;min-width:0}.ct .tm .p>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ct .tm .p .gx{flex:none}
 .ct.vs .tmk{display:none}
 .ct .tm.b .p{flex-direction:row}
 .ct .tmk{margin-left:2px}
