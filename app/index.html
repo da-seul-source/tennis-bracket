@@ -458,6 +458,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .sumc .nw{display:inline;font-weight:400;white-space:nowrap;color:var(--ink);font-size:inherit}.sumc[open]{padding-bottom:4px}.sumc[open] .kv{background:var(--soft);margin:0 10px 8px}.sumc .sech{font-size:var(--fs-s);margin:4px 14px 6px;color:var(--mut)}
 .exl{display:flex;align-items:baseline;gap:10px;padding:2px 2px 0}.exl b{font-size:var(--fs-b);color:var(--ink)}.exl span{font-size:var(--fs-s);color:var(--mut)}
 #bHead .sech{margin-top:14px}
+.info{margin:6px 0 4px;background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.info div{display:flex;gap:12px;min-width:0}.info dt{flex:none;width:30px;font-size:13px;color:var(--mut)}.info dd{margin:0;font-size:13.5px;color:var(--ink);min-width:0}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;background:var(--card);border-radius:14px;padding:14px}
 .kv div{min-width:0}.kv div.w{grid-column:1/-1}#modeC .fopt{text-align:left;justify-items:start;min-height:0;padding:12px 14px}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
 .oldn{margin:10px 2px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:var(--fs-m);color:var(--ink)}
@@ -1346,13 +1348,11 @@ function renderResult(){
   const fr=R.fair,nop=m.format==='pair'||m.format==='single';
   const ids=Object.keys(P),nF=ids.filter(id=>P[id].g==='F').length,nM=ids.filter(id=>P[id].g==='M').length,cN=m.courtNames.length;
   renderNotice();
-  const J=a=>a.filter(Boolean).map(x=>`<b class="nw">${x}</b>`).join(' · ');
-  // 경기 일정·게임 정보: 평소엔 두 줄 요약, 누르면 자세히 (대진표가 첫 화면에 보이게)
-  const crt=`${cN}코트${m.courtNames.length?` (${esc(m.courtNames.map(cs).join(', '))})`:''}`,ppl=`${ids.length}명${nF||nM?` (여${nF} 남${nM})`:''}`,per1=`1인당 ${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임`;
-  $('#sum').innerHTML=`<details class="sumc"><summary><span class="sl"><i>일정</i><span>${J([m.loc?esc(m.loc):'',crt,ppl])}</span></span><span class="sl"><i>게임</i><span>${J([...esc(fmtLabel(m)).split(' · '),per1,`게임당 ${m.slot}분`])}</span></span></summary>
-    <h3 class="sech">경기 일정</h3><dl class="kv"><div class="w"><dt>테니스장</dt><dd>${esc(m.loc||'정하지 않음')}</dd></div><div><dt>코트</dt><dd>${cN}코트 · ${esc(m.courtNames.map(cs).join(', '))}</dd></div><div><dt>인원</dt><dd>${ids.length}명${nF||nM?` · 여 ${nF} 남 ${nM}`:''}</dd></div></dl>
-    <h3 class="sech">게임 정보</h3><dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>1인당</dt><dd>${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div>${+m.warm||+m.clean?`<div class="w"><dt>시간</dt><dd>${+m.warm?`몸풀기 ${+m.warm}분`:''}${+m.warm&&+m.clean?' · ':''}${+m.clean?`뒷정리 ${+m.clean}분`:''}</dd></div>`:''}</dl></details>
-    ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}`;
+  // 대진 위 정보: 일정·방식·게임 세 줄 (펼치기 없음)
+  {const per=fr.min===fr.max?fr.min:fr.min+'~'+fr.max,fl=fmtLabel(m).split(' · ').filter(x=>x!=='복식').join(' · ');
+   const L=[['일정',`${wd(m.date)} ${m.start}–${m.end}${m.loc?' · '+m.loc:''}`],['방식',fl],['게임',`1인당 ${per}게임 · 한 게임 ${m.slot}분`]];
+  $('#sum').innerHTML=`<dl class="info">${L.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}`;}
   $('#bHead').innerHTML=`<h3 class="sech">대진표</h3><details class="fair2"><summary>골고루 짜였는지 확인하기</summary>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
