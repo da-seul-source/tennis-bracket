@@ -40,7 +40,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 .steps .cur button{color:var(--ink)}.steps .cur button::before,.steps .past button::before{background:var(--court)}
 .stp{display:none}.stp.on{display:block}
 .fopts{display:grid;gap:8px}
-.fopt{height:auto;display:grid;gap:3px;text-align:left;justify-content:stretch;padding:14px 16px;border-radius:14px;white-space:normal;font-weight:500;background:var(--card)}
+.fopt{height:auto;display:grid;gap:3px;text-align:left;justify-content:stretch;padding:14px 16px;border-radius:14px;white-space:normal;word-break:keep-all;font-weight:500;background:var(--card)}
 .fopt b{font-size:var(--fs-l);font-weight:800}.fopt span{font-size:var(--fs-m);color:var(--mut);line-height:1.45}
 .ogrp{margin-top:16px}.ogrp>h3{font-size:var(--fs-m);font-weight:800;margin:0 0 6px}.ogrp>.od{font-size:var(--fs-s);color:var(--mut);margin:6px 0 0;line-height:1.5}
 .fopt:disabled{opacity:.4}
@@ -143,7 +143,7 @@ button.kakao{background:#fee500;border-color:#fee500;color:#191600}
 .avb{border:0;background:transparent;padding:0;height:40px;width:40px}
 .av{display:block;flex:none}
 .pgbox{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--court) 7%,var(--card));border:1px solid color-mix(in srgb,var(--court) 25%,var(--line))}
-#glist{display:none}.pgbox.on #glist{display:grid}
+#glist{display:none}.pgbox.on #glist{display:grid}.pgbox:not(.on){display:none}#perD{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .rankrow{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .rankrow select{width:auto;flex:none;height:38px;font-size:var(--fs-b)}
 .sw{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;min-height:44px}
@@ -313,7 +313,6 @@ button.go:active{transform:none;box-shadow:none;opacity:.85}
 .adv>summary::after{content:"";width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);margin:-4px 0 0 auto}
 .adv[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .adv>summary small{font-weight:500;color:var(--mut);font-size:var(--fs-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#gAdv{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}
 .ogrp:first-child{margin-top:4px}
 .readout{gap:0;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .readout div{background:none;padding:0 4px}
@@ -572,8 +571,10 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
 
   <div class="stp" data-s="game">
     <section class="card">
-      <div class="ch"><h2>게임 구성</h2><span class="hint" id="gHint" hidden>더한 만큼이 총 게임 수예요</span></div>
-      <div class="grid g4">
+      <div class="ch"><h2>게임 구성</h2><span class="hint" id="gHint" hidden></span></div>
+      <div class="seg wide" id="perSeg"><button data-v="0">자동으로 짜기</button><button data-v="1">개별로 짜기</button></div>
+      <p class="od" id="perD"></p>
+      <div class="grid g4" style="margin-top:12px">
         <label class="f tyf">여복<input type="number" id="cWD" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyf">남복<input type="number" id="cMD" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyf">혼성<input type="number" id="cXD" min="0" max="40" inputmode="numeric"></label>
@@ -585,28 +586,26 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
         <label class="f tyS" data-k="SM">남단<input type="number" id="cSM" min="0" max="40" inputmode="numeric"></label>
         <label class="f tyS" data-k="S">단식<input type="number" id="cS" min="0" max="40" inputmode="numeric"></label>
       </div>
+      <div class="tmrow" style="margin-top:12px"><label class="f">몸풀기 (분)<input type="number" id="iWarm" min="0" max="90" inputmode="numeric"></label><label class="f">뒷정리 (분)<input type="number" id="iClean" min="0" max="60" inputmode="numeric"></label></div>
+      <p class="lbl2" id="modeL">편 짜는 방식</p>
+      <div class="cards c3" id="modeC">
+        <button class="fopt" data-v="balance"><b>양 편 실력 맞추기</b><span>한 게임 안에서 양 편 실력 합을 비슷하게</span></button>
+        <button class="fopt" data-v="level"><b>실력대별로 모으기</b><span>실력 비슷한 사람끼리 한 게임에</span></button>
+        <button class="fopt" data-v="random"><b>랜덤</b><span>실력은 안 보고 게임 수만 고르게</span></button>
+      </div><input type="hidden" id="iMode">
+      <label class="f" id="tmF" style="margin-top:12px">팀 대진<select id="iTeamMode"><option value="vs">팀 대 팀</option><option value="mix">팀 섞어서</option></select></label>
+      <p class="mut s" id="tmHint" style="margin:6px 0 0">팀 섞어서: 다른 팀끼리 한 편이 돼도 각자 득실은 자기 팀에 더해요.</p>
+      <div class="pgbox" id="pgbox"><p class="lbl2" style="margin-top:0">게임마다 종류와 방식 정하기</p><div class="tbl" id="glist"></div></div>
       <details class="more" id="tyHint" style="margin-top:8px"><summary>ⓘ 여복·혼복·남복은 앱이 이렇게 정해요</summary><ol class="rules">
         <li>한 사람당 게임 수를 먼저 똑같이 맞춰요. 차이는 많아야 1게임이에요.</li>
         <li>라운드마다 코트에 나오는 사람의 남녀를 보고 혼복·여복·남복으로 나눠요. 한 사람이 혼복과 동성 복식을 번갈아 치도록 섞어요.</li>
         <li>남녀 수가 맞지 않아 딱 안 나뉘는 코트만 자유(예: 여1 남3)로 해요.</li>
         <li>양 편 실력 합이 비슷하게 맞춰요.</li>
         <li>같은 파트너, 같은 상대는 최대한 덜 겹치게 해요.</li>
-        <li>꼭 정하고 싶은 게임은 아래 더보기 → 게임마다 따로 정하기에서 골라요.</li></ol></details>
+        <li>꼭 정하고 싶은 게임은 위에서 "개별로 짜기"를 눌러 게임마다 골라요.</li></ol></details>
       <div class="readout" id="readout"></div>
       <div class="recg" id="recG" hidden></div>
       <p class="warn" id="cWarn"></p>
-      <details class="adv" id="gAdv"><summary>더보기 <small id="gAdvS">몸풀기·뒷정리, 편 짜는 방식, 게임별 설정</small></summary><div class="advin">
-      <div class="tmrow"><label class="f">몸풀기 (분)<input type="number" id="iWarm" min="0" max="90" inputmode="numeric"></label><label class="f">뒷정리 (분)<input type="number" id="iClean" min="0" max="60" inputmode="numeric"></label></div>
-      <div class="grid g2" style="margin-top:14px">
-        <label class="f" id="modeF">편 짜는 방식<select id="iMode"></select></label>
-        <label class="f" id="tmF">팀 대진<select id="iTeamMode"><option value="vs">팀 대 팀</option><option value="mix">팀 섞어서</option></select></label>
-      </div>
-      <p class="mut s" id="tmHint" style="margin:6px 0 0">팀 섞어서: 다른 팀끼리 한 편이 돼도 각자 득실은 자기 팀에 더해요.</p>
-      <div class="pgbox">
-        <label class="sw"><input type="checkbox" id="iPer"><i></i><span><b>게임마다 따로 정하기</b><small>게임 종류와 대진 방식을 게임마다 바꿔요</small></span></label>
-        <div class="tbl" id="glist"></div>
-      </div>
-      </div></details>
     </section>
   </div>
 
@@ -674,7 +673,7 @@ function mig(x){ // 예전 저장 형식 → 종목/파트너/성적 단위
   if(x.warm==null)x.warm=15;if(x.clean==null)x.clean=5;
   x.format=fmtOf(x);x.ranked=x.score!=='none';return x}
 const fmtLabel=m=>{const x=m.sport?m:mig({...m});return [SPN[x.sport],x.sport==='single'?'':x.partner==='fixed'?'고정 페어':'파트너 바뀜',(m.format||x.format)==='team'&&x.score!=='team'?'팀 나눔':'',SCN[x.score]].filter(Boolean).join(' · ')};
-const MODES={balance:'실력 밸런스',level:'비슷한 실력끼리',random:'랜덤'};const MS={balance:'밸런스',level:'비슷한 실력',random:'랜덤'};
+const MODES={balance:'양 편 실력 맞추기',level:'실력대별로 모으기',random:'랜덤'};const MS={balance:'양편 맞춤',level:'실력대별',random:'랜덤'};
 const pad=n=>String(n).padStart(2,'0');
 const autoTitle=()=>{const d=new Date((S.date||today())+'T00:00');return `${d.getMonth()+1}월 ${d.getDate()}일 테니스`};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -839,13 +838,16 @@ function buildPlan(){
 }
 const typeOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):k!=='PAIR'&&(S.sport==='mixed'||!isS(k));
 function renderPlan(){
-  $('#glist').style.setProperty('--gc',S.format==='team'?3:2);$('#iPer').checked=!!S.per;$('.pgbox').classList.toggle('on',!!S.per);
+  $('#glist').style.setProperty('--gc',S.format==='team'?3:2);$('#pgbox').classList.toggle('on',!!S.per);
+  $('#perSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===!!S.per));$('#perD').textContent=S.per?'아래에서 게임마다 종류(혼복·여복·남복·자유)와 짜는 방식을 정해요. 안 바꾼 칸은 자동이에요.':'여복·혼복·남복은 라운드마다 코트에 나오는 사람을 보고 앱이 정해요.';
+  document.querySelectorAll('#modeC .fopt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
   $('#glist').innerHTML=S.plan.map((g,i)=>`<div class="gl" data-i="${i}"><b>${i+1}</b>
     <select data-t="type" aria-label="${i+1}게임 종류">${['AUTO','XD','WD','MD','ANY','S','SW','SM','PAIR'].map(k=>[k,TYPES[k]]).filter(([k])=>typeOk(k)||g.type===k).map(([k,v])=>`<option value="${k}"${g.type===k?' selected':''}>${v}</option>`).join('')}</select>
     ${S.format==='team'?`<select data-t="tm" aria-label="${i+1}게임 팀 대진"><option value=""${!g.tm?' selected':''}>${S.teamMode==='vs'?'팀 대 팀':'섞어서'}</option><option value="vs"${g.tm==='vs'?' selected':''}>팀 대 팀</option><option value="mix"${g.tm==='mix'?' selected':''}>섞어서</option></select>`:''}
     <select data-t="mode" aria-label="${i+1}게임 대진 방식"><option value="">기본(${MS[S.mode]})</option>${Object.entries(MS).filter(([k])=>k!==S.mode).map(([k,v])=>`<option value="${k}"${g.mode===k?' selected':''}>${v}</option>`).join('')}</select></div>`).join('');
 }
-$('#iPer').addEventListener('change',e=>{S.per=e.target.checked;save();renderPlan()});
+$('#perSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.per=b.dataset.v==='1';save();renderPlan();renderReadout()});
+$('#modeC').addEventListener('click',e=>{const b=e.target.closest('.fopt');if(!b)return;const i=$('#iMode');i.value=b.dataset.v;i.dispatchEvent(new Event('input'));renderPlan()});
 $('#glist').addEventListener('change',e=>{const r=e.target.closest('.gl');S.plan[+r.dataset.i][e.target.dataset.t]=e.target.value;syncCounts();save();renderReadout()});
 function syncCounts(){const c={WD:0,XD:0,MD:0,SD:0,ANY:0,AUTO:0,PAIR:0,SW:0,SM:0,S:0};S.plan.forEach(g=>{if(c[g.type]!=null)c[g.type]++});S.counts=c;for(const k in c)$('#c'+k).value=c[k]}
 let FIX=[];
@@ -937,8 +939,8 @@ function renderFmt(){
   document.querySelectorAll('.tyS').forEach(x=>x.style.display=visK().includes(x.dataset.k)?'':'none');
   $('#tyHint').hidden=!visK().includes('AUTO');$('#autoL').textContent=S.sport==='mixed'?'복식':'게임 수';
   $('#gHint').textContent=S.sport==='single'?'더한 만큼이 총 게임 수 · 단식은 성별 무관':S.format==='pair'?'더한 만큼이 총 게임 수예요':'더한 만큼이 총 게임 수 · 성별 무관은 남녀 상관없이 섞어서 복식';
-  const mL=S.sport!=='single'&&S.partner==='rotate'?'편 짜는 방식':'상대 정하는 방식';$('#modeF').firstChild.textContent=mL;$('#gAdvS').textContent='몸풀기·뒷정리, '+mL+(S.format==='team'?', 팀 대진':'')+', 게임별 설정';
-  $('#tmF').style.display=$('#tmHint').style.display=S.format==='team'?'':'none';$('#modeF').style.gridColumn=S.format==='team'?'':'1/-1';renderPlan();
+  {const mL=S.sport!=='single'&&S.partner==='rotate'?'편 짜는 방식':'상대 정하는 방식';$('#modeL').textContent=mL}
+  $('#tmF').style.display=$('#tmHint').style.display=S.format==='team'?'':'none';renderPlan();
   $('#iTeams').value=S.nTeams;$('#iTeamMode').value=S.teamMode;
   $('.rankrow').hidden=!S.ranked;$('#rkSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.rank));$('#rkD').textContent=S.rank==='diff'?'득실이 같으면 승수로':'승수가 같으면 득실로';
 }
