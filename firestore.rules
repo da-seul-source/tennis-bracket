@@ -245,7 +245,7 @@ service cloud.firestore {
       // { player:{code,active,expiresAt}, viewer:{code,active,expiresAt}, public:{code,enabled} }
       // 멤버는 누구나(관전자 포함) 읽어서 링크를 공유할 수 있다. 재발급·중지는 운영진만.
       match /private/{docId} {
-        allow read: if docId == 'links' && isMember(b) && alive(b);
+        allow read: if docId == 'links' && isMember(b) && (alive(b) || isHost(b));
         allow create, update: if docId == 'links' && staffAfter(b) && aliveAfter(b)
           && request.resource.data.keys().hasOnly(['player', 'viewer', 'public'])
           && request.resource.data.player.code is string && request.resource.data.player.code.size() >= 16
@@ -260,7 +260,7 @@ service cloud.firestore {
       }
       // 운영자 초대 코드: 운영진(주최자·운영자)만 읽고 만든다. { co:{code,active,expiresAt} }
       match /private/staffLinks {
-        allow read: if roleIn(b, ['host', 'co']) && alive(b);
+        allow read: if roleIn(b, ['host', 'co']) && (alive(b) || isHost(b));
         allow create, update: if staffAfter(b) && aliveAfter(b)
           && request.resource.data.keys().hasOnly(['co'])
           && request.resource.data.co.code is string && request.resource.data.co.code.size() >= 16
@@ -271,7 +271,7 @@ service cloud.firestore {
 
       // ---------------- 공개 보기 통행증 (익명 게스트) ----------------
       match /guests/{guestId} {
-        allow read: if signedIn() && guestId == uid();
+        allow read: if (signedIn() && guestId == uid()) || isHost(b);  // 주최자: 오래된 대진 정리용
         allow create, update: if signedIn() && guestId == uid()
           && request.resource.data.keys().hasOnly(['code', 'createdAt'])
           && alive(b)
@@ -349,7 +349,7 @@ service cloud.firestore {
 
         // 수정 기록: 누가 언제 무엇을. 남기기만 하고 고칠 수 없다.
         match /history/{hid} {
-          allow read: if isMember(b) && alive(b);
+          allow read: if isMember(b) && (alive(b) || isHost(b));
           allow create: if scorerAfter(b)
             && request.resource.data.keys().hasOnly(['scoreA', 'scoreB', 'prevA', 'prevB', 'by', 'at'])
             && request.resource.data.by == uid()

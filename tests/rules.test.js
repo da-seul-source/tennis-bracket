@@ -205,6 +205,24 @@ describe('초대 · 참여', () => {
   });
 });
 
+describe('오래된 대진 정리', () => {
+  test('주최자는 지운 대진도 하위 문서를 읽고 모두 지울 수 있다. 다른 사람은 못 한다', async () => {
+    await score(D.pl, 'pl', 0, 6, 3);
+    await assertFails(deleteDoc(doc(D.co, `brackets/${B}`)));
+    await assertSucceeds(updateDoc(doc(D.host, `brackets/${B}`), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp(), updatedBy: 'host' }));
+    await assertSucceeds(getDoc(doc(D.host, `brackets/${B}/private/links`)));
+    await assertSucceeds(getDocs(collection(D.host, `brackets/${B}/matches/m1/history`)));
+    await assertFails(getDocs(collection(D.pl, `brackets/${B}/matches/m1/history`)));
+    for (const h of (await getDocs(collection(D.host, `brackets/${B}/matches/m1/history`))).docs) await assertSucceeds(deleteDoc(h.ref));
+    for (const m of (await getDocs(collection(D.host, `brackets/${B}/matches`))).docs) await assertSucceeds(deleteDoc(m.ref));
+    for (const p of (await getDocs(collection(D.host, `brackets/${B}/players`))).docs) await assertSucceeds(deleteDoc(p.ref));
+    await assertSucceeds(deleteDoc(doc(D.host, `brackets/${B}/private/links`)));
+    for (const k of ['co', 'pl', 'pl2', 'vw']) await assertSucceeds(deleteDoc(doc(D.host, `brackets/${B}/members/${k}`)));
+    await assertSucceeds(deleteDoc(doc(D.host, `brackets/${B}`)));
+    await assertSucceeds(deleteDoc(doc(D.host, `brackets/${B}/members/host`)));
+  });
+});
+
 describe('점수', () => {
   test('참가자는 모든 경기 점수를 넣고, 마지막 수정자·시각·기록이 남는다', async () => {
     const v = await score(D.pl, 'pl', 0, 6, 4);

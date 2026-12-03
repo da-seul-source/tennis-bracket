@@ -1,0 +1,31 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ path: `/home/claude/e2e/fb/package/${r.request().url().split('/').pop()}`, contentType: 'application/javascript' }));
+const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+const ok = (c, m) => console.log((c ? '✓ ' : '✗ ') + m);
+const BASE = 'http://127.0.0.1:8080/v1/projects/tennis-bracket-35c47/databases/(default)/documents';
+const H = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
+const setDate = (did, date, keep) => fetch(`${BASE}/brackets/${did}?updateMask.fieldPaths=date${keep != null ? '&updateMask.fieldPaths=keep' : ''}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { date: { stringValue: date }, ...(keep != null ? { keep: { booleanValue: keep } } : {}) } }) });
+const exists = async path => (await fetch(`${BASE}/${path}`, { headers: H })).status === 200;
+const ago = n => { const d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10) };
+await p.goto('http://127.0.0.1:5173/index.html?emu=1'); await p.waitForFunction(() => window.__emuLogin); await p.evaluate(() => window.__emuLogin('pg' + Date.now(), '다슬')); await p.waitForTimeout(1500);
+const make = async () => {
+  await p.evaluate(()=>{location.hash='home'}); await p.waitForTimeout(1200);
+  await p.click('#newBtn'); await p.waitForTimeout(300); await p.click('#goBtn'); await p.click('#goBtn');
+  await p.evaluate(() => { document.querySelector('#bulk').value = 'a 여 3\nb 남 3\nc 여 3\nd 남 3'; document.querySelector('#bulkAdd').click() });
+  await p.click('#goBtn'); await p.waitForTimeout(300); const before = await p.evaluate(() => window.__T.R && window.__T.R.did); await p.click('#goBtn');
+  await p.waitForFunction(b => window.__T.R && window.__T.R.did && window.__T.R.did !== b, before, { timeout: 20000 }); await p.waitForTimeout(800);
+  return p.evaluate(() => window.__T.R.did);
+};
+const old = await make(), kept = await make(), recent = await make();
+// 점수 하나 넣어 기록(history)도 생기게
+await setDate(old, ago(15)); await setDate(kept, ago(15), true); await setDate(recent, ago(3));
+await p.goto('http://127.0.0.1:5173/index.html?emu=1#home'); await p.reload(); await p.waitForTimeout(7000);
+ok(!(await exists('brackets/' + old)), '보관 안 한 15일 지난 대진은 지워짐');
+ok(!(await exists(`brackets/${old}/matches/1_1`)), '그 대진의 경기·점수도 지워짐');
+ok(await exists('brackets/' + kept), '보관한 대진은 남음');
+ok(await exists('brackets/' + recent), '3일 지난 대진은 남음');
+const txt = await p.locator('#slist').innerText(); ok(txt.includes('7일 뒤 지워져요'), '목록에 "7일 뒤 지워져요"'); ok(txt.includes('보관'), '목록에 "보관"');
+await p.screenshot({ path: '/tmp/purge-list.png' });
+await b.close();
