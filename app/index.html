@@ -166,7 +166,8 @@ button.kakao{background:#fee500;border-color:#fee500;color:#191600}
 .rl small{font-size:var(--fs-xs);color:var(--mut);font-weight:600;line-height:1.3}
 .rl .sc{font-family:Montserrat,sans-serif;font-weight:800;color:var(--court);min-width:44px;text-align:center}.rl .sc.no{color:var(--mut);font-weight:600;font-size:var(--fs-s)}
 .rl .b{text-align:right}.rl .w{color:var(--ink);font-weight:800}
-.gl{display:grid;grid-template-columns:24px repeat(var(--gc,2),minmax(0,1fr));gap:5px;align-items:center}
+.glr{grid-column:1/-1;margin:8px 0 0;font-size:var(--fs-s);font-weight:700;color:var(--ink)}.glr:first-child{margin-top:0}
+.gl{display:grid;grid-template-columns:44px repeat(var(--gc,2),minmax(0,1fr));gap:5px;align-items:center}
 .gl select{padding:0 4px}
 .gl b{font-size:var(--fs-m);color:var(--mut);text-align:center;font-weight:700}
 .gl select{height:36px;font-size:var(--fs-b)}
@@ -546,7 +547,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
       <div class="ch"><h2>참가자</h2><span class="hint" id="pnote"></span></div>
       <div class="cfield"><span>인원</span><div class="cstep" id="pStep"><button type="button" data-pd="-1" aria-label="한 명 줄이기">−</button><b><span id="pN">0</span>명</b><button type="button" data-pd="1" aria-label="한 명 늘리기">+</button></div><small class="mut" id="pHint"></small></div>
       <p class="lbl2">실력 기준</p>
-      <div class="seg wide" id="scaleSeg" style="margin-top:6px"><button data-v="ntrp">NTRP</button><button data-v="lv">레벨 1~10</button><button data-v="tier">3단계</button></div>
+      <div class="seg wide" id="scaleSeg" style="margin-top:6px"><button data-v="ntrp">NTRP</button><button data-v="tier">간편 구분</button></div>
       <p class="legend" id="legend"></p>
 
       <div class="players" id="plist"></div>
@@ -595,7 +596,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
       </div><input type="hidden" id="iMode">
       <label class="f" id="tmF" style="margin-top:12px">팀 대진<select id="iTeamMode"><option value="vs">팀 대 팀</option><option value="mix">팀 섞어서</option></select></label>
       <p class="mut s" id="tmHint" style="margin:6px 0 0">팀 섞어서: 다른 팀끼리 한 편이 돼도 각자 득실은 자기 팀에 더해요.</p>
-      <div class="pgbox" id="pgbox"><p class="lbl2" style="margin-top:0">게임마다 종류와 방식 정하기</p><div class="tbl" id="glist"></div></div>
+      <div class="pgbox" id="pgbox"><p class="lbl2" style="margin-top:0">라운드마다 코트별로 정하기</p><div class="tbl" id="glist"></div></div>
       <details class="more" id="tyHint" style="margin-top:8px"><summary>ⓘ 여복·혼복·남복은 앱이 이렇게 정해요</summary><ol class="rules">
         <li>한 사람당 게임 수를 먼저 똑같이 맞춰요. 차이는 많아야 1게임이에요.</li>
         <li>라운드마다 코트에 나오는 사람의 남녀를 보고 혼복·여복·남복으로 나눠요. 한 사람이 혼복과 동성 복식을 번갈아 치도록 섞어요.</li>
@@ -686,7 +687,7 @@ try{S=JSON.parse(localStorage.getItem('tbk1'))}catch(e){}
 if(!S||!Array.isArray(S.players))S=structuredClone(DEF);
 if(!Array.isArray(S.courtNames)||!S.courtNames.length)S.courtNames=Array.from({length:S.courts||1},(_,i)=>String(i+1));S.courts=S.courtNames.length;
 if(S.ranked==null)S.ranked=(S.format||'rot')!=='rot';
-S.players.forEach(p=>{if(p.tier==null)p.tier=p.vet?3:1});if(!MODES[S.mode])S.mode='balance';(S.plan||[]).forEach(g=>{if(g.mode&&!MODES[g.mode])g.mode=''});if(S.step==null)S.step=0;
+S.players.forEach(p=>{if(p.tier==null)p.tier=p.vet?3:1});if(S.scale==='lv'){S.scale='tier';S.players.forEach(p=>{p.tier=p.lv>=7?3:p.lv>=4?2:1})}if(!MODES[S.mode])S.mode='balance';(S.plan||[]).forEach(g=>{if(g.mode&&!MODES[g.mode])g.mode=''});if(S.step==null)S.step=0;
 for(const [k,v] of Object.entries({format:'rot',nTeams:2,teamMode:'vs',rank:'win'}))if(S[k]==null)S[k]=v;
 S.players.forEach(p=>{if(p.team==null)p.team=0;if(p.pair==null)p.pair=0});mig(S);
 const TN=['A팀','B팀','C팀','D팀'];
@@ -832,23 +833,28 @@ const sumG=()=>{S.games=visK().reduce((a,k)=>a+(+S.counts[k]||0),0);return S.gam
 function buildPlan(){
   const c=S.counts,n=sumG(),want={},ks=visK();ks.forEach(k=>want[k]=+c[k]||0);const FREE=ks[ks.length-1];
   const old=S.plan||[],out=[],left={...want},tot={...want};
+  if(S.per&&old.length&&S.format!=='pair'){S.plan=Array.from({length:n},(_,i)=>old[i]?{...old[i]}:{type:FREE,mode:''});return}
   for(let i=0;i<n;i++){let best=null,bs=-1;for(const k in left){if(left[k]<=0)continue;const sc=left[k]/tot[k];if(sc>bs){bs=sc;best=k}}
     if(!best)best=FREE;left[best]--;out.push({type:best,mode:old[i]&&old[i].type===best?old[i].mode:''})}
   S.plan=out;
 }
+const PTY={AUTO:'자동',XD:'혼성복식',SD:'동성복식',ANY:'자유복식',S:'단식',WD:'여자복식',MD:'남자복식',SW:'여자단식',SM:'남자단식',PAIR:'페어전'},PTO=['AUTO','XD','SD','ANY','S','WD','MD','SW','SM','PAIR'];
+const cs=n=>/^\d+$/.test(n)?n+'번':n;
+const perOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):['AUTO','XD','SD','ANY','S'].includes(k);
 const typeOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):k!=='PAIR'&&(S.sport==='mixed'||!isS(k));
 function renderPlan(){
   $('#glist').style.setProperty('--gc',S.format==='team'?3:2);$('#pgbox').classList.toggle('on',!!S.per);
-  $('#perSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===!!S.per));$('#perD').textContent=S.per?'아래에서 게임마다 종류(혼복·여복·남복·자유)와 짜는 방식을 정해요. 처음엔 모두 자동·양편 맞춤이에요.':'여복·혼복·남복은 라운드마다 코트에 나오는 사람을 보고 앱이 정해요.';
+  $('#perSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===!!S.per));$('#perD').textContent=S.per?'라운드마다 코트별로 종류와 편 짜는 방식을 정해요. 처음엔 모두 자동·양편 맞춤이에요.':'여복·혼복·남복은 라운드마다 코트에 나오는 사람을 보고 앱이 정해요.';
   $('#modeC').hidden=$('#modeL').hidden=!!S.per;document.querySelectorAll('#modeC .fopt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
-  $('#glist').innerHTML=S.plan.map((g,i)=>`<div class="gl" data-i="${i}"><b>${i+1}</b>
-    <select data-t="type" aria-label="${i+1}게임 종류">${['AUTO','XD','WD','MD','ANY','S','SW','SM','PAIR'].map(k=>[k,TYPES[k]]).filter(([k])=>typeOk(k)||g.type===k).map(([k,v])=>`<option value="${k}"${g.type===k?' selected':''}>${v}</option>`).join('')}</select>
+  const C=Math.max(1,S.courts);
+  $('#glist').innerHTML=S.plan.map((g,i)=>`${i%C===0?`<p class="glr">${i/C+1}라운드</p>`:''}<div class="gl" data-i="${i}"><b>${esc(cs(S.courtNames[i%C]??String(i%C+1)))}</b>
+    <select data-t="type" aria-label="${i/C+1|0}라운드 ${i%C+1}번째 코트 종류">${PTO.filter(k=>perOk(k)||g.type===k).map(k=>`<option value="${k}"${g.type===k?' selected':''}>${PTY[k]}</option>`).join('')}</select>
     ${S.format==='team'?`<select data-t="tm" aria-label="${i+1}게임 팀 대진"><option value=""${!g.tm?' selected':''}>${S.teamMode==='vs'?'팀 대 팀':'섞어서'}</option><option value="vs"${g.tm==='vs'?' selected':''}>팀 대 팀</option><option value="mix"${g.tm==='mix'?' selected':''}>섞어서</option></select>`:''}
     <select data-t="mode" aria-label="${i+1}게임 대진 방식">${Object.entries(MS).map(([k,v])=>`<option value="${k}"${(g.mode||S.mode)===k?' selected':''}>${v}</option>`).join('')}</select></div>`).join('');
 }
-$('#perSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.per=b.dataset.v==='1';save();renderPlan();renderReadout()});
+$('#perSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=!!S.per;S.per=b.dataset.v==='1';if(was&&!S.per)buildPlan();save();renderPlan();renderReadout()});
 $('#modeC').addEventListener('click',e=>{const b=e.target.closest('.fopt');if(!b)return;const i=$('#iMode');i.value=b.dataset.v;i.dispatchEvent(new Event('input'));renderPlan()});
-$('#glist').addEventListener('change',e=>{const r=e.target.closest('.gl');S.plan[+r.dataset.i][e.target.dataset.t]=e.target.value;syncCounts();save();renderReadout()});
+$('#glist').addEventListener('change',e=>{const r=e.target.closest('.gl');S.plan[+r.dataset.i][e.target.dataset.t]=e.target.value;if(!S.per)syncCounts();save();renderReadout()});
 function syncCounts(){const c={WD:0,XD:0,MD:0,SD:0,ANY:0,AUTO:0,PAIR:0,SW:0,SM:0,S:0};S.plan.forEach(g=>{if(c[g.type]!=null)c[g.type]++});S.counts=c;for(const k in c)$('#c'+k).value=c[k]}
 let FIX=[];
 function renderReadout(){
@@ -1022,6 +1028,7 @@ function trial(ps){
   }
   function planRound(rem,ps,n){
     if(n<=0)return [];if(fmt==='pair')return rem.slice(0,n);
+    if(S.per){const pr=x=>({WD:0,MD:0,SD:0,SW:0,SM:0,XD:1,S:2,ANY:3,AUTO:4})[S.plan[x].type]??5;return rem.slice(0,n).sort((a,b)=>pr(a)-pr(b))}
     const keyOf=i=>S.plan[i].type+'|'+(tmOf(S.plan[i])?1:0)+'|'+(S.plan[i].mode||'');
     const groups={};rem.forEach(i=>{(groups[keyOf(i)]=groups[keyOf(i)]||[]).push(i)});const keys=Object.keys(groups);
     let best=null,bs=-1;
@@ -1102,8 +1109,9 @@ function trial(ps){
       for(const a of A)for(const b of B)oc[key(a.id,b.id)]=(oc[key(a.id,b.id)]||0)+1;
       const vets=q.filter(p=>p.vet).length;
       if(mode==='pp'&&vets<K||mode==='nn'&&vets>0)0;
-      games.push({tm:fmt==='team'?(tvs?'vs':'mix'):'',n:gn,court:c+1,cn:S.courtNames[c],type,mode,A:A.map(p=>p.id),B:B.map(p=>p.id),sa:'',sb:''});
+      games.push({tm:fmt==='team'?(tvs?'vs':'mix'):'',n:gn,court:(S.per?idx%S.courts:c)+1,cn:S.courtNames[S.per?idx%S.courts:c],type,mode,A:A.map(p=>p.id),B:B.map(p=>p.id),sa:'',sb:''});
     }
+    if(S.per&&games.length){const n0=Math.min(...games.map(g=>g.n));games.sort((a,b)=>a.court-b.court).forEach((g,i)=>g.n=n0+i)}
     const rest=ps.filter(p=>!used.has(p.id)).map(p=>p.id);rest.forEach(id=>rests[id]++);
     rounds.push({t0:start+r*t.slot,t1:start+(r+1)*t.slot,games,rest});
   }
