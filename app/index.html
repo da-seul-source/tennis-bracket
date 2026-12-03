@@ -437,6 +437,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .icob{width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--p800);flex:none;margin-right:-6px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;background:var(--card);border-radius:14px;padding:14px}
 .kv div{min-width:0}.kv div.w{grid-column:1/-1}#modeC .fopt{text-align:left;justify-items:start;min-height:0;padding:12px 14px}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
+.oldn{margin:10px 2px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:var(--fs-m);color:var(--ink)}
 .sech{font-size:var(--fs-l);font-weight:700;color:var(--ink);margin:18px 2px 8px}#sum .sech:first-child{margin-top:4px}.fair2 summary{list-style:none}.fair2 summary::-webkit-details-marker{display:none}.fair2 summary{justify-content:space-between}.fair2 summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 8px}.fair2[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .fair2{margin:0 2px 4px;background:var(--card);border-radius:12px;padding:2px 12px;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
 #rDock .ghost{color:var(--p800)}
@@ -1087,7 +1088,7 @@ function trial(ps){
           // 자동: 혼복·여복·남복이 되게 나누고, 사람마다 혼복과 동성복을 번갈아 치게 한다. 남녀가 안 맞으면 자유(3:1 등)
           let pt=null;if(type==='AUTO'){const gs=X=>X.map(p=>p.g||'U').sort().join(''),a=gs(A),b=gs(B);
             pt=a==='FM'&&b==='FM'?'XD':a==='FF'&&b==='FF'?'WD':a==='MM'&&b==='MM'?'MD':'ANY';
-            const k=pt==='XD'?'x':pt==='ANY'?'f':'s';x+=pt==='ANY'?((a==='FF'&&b==='MM')||(a==='MM'&&b==='FF')?900:600):0;
+            const k=pt==='XD'?'x':pt==='ANY'?'f':'s';x+=pt==='ANY'?((a==='FF'&&b==='MM')||(a==='MM'&&b==='FF')?9000:6000):0;
             // 같은 성별끼리 비교해서, 이 종류를 남보다 이미 많이 친 사람이면 벌점 (누구는 혼복만, 누구는 동성만 치지 않게)
             for(const p of [...A,...B]){const g=p.g||'U',d=pat[p.id][k]-patMin(g,k);if(d>=1)x+=d*400;if(k!=='f'){const o=pat[p.id][k==='x'?'s':'x'];if(pat[p.id][k]>=o)x+=(pat[p.id][k]-o+1)*70}}}
           // 성별 무관: 성별은 안 따지지만, 실력이 비슷하면 남남 대 여여보다 섞인 편을 조금 더 고른다
@@ -1127,7 +1128,7 @@ function trial(ps){
   let tImb=0;for(const g of ['F','M'])for(const k of ['x','s']){const v=ps.filter(p=>p.g===g).map(p=>pat[p.id][k]);if(v.length){const d=Math.max(...v)-Math.min(...v);if(d>1)tImb+=(d-1)**2}}
   // 둘 다 칠 수 있는 사람이 한 종류만 쳤으면 벌점 (혼복·동성 섞어 치기)
   {const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2&&o.x+o.s>=2&&(!o.x||!o.s))tImb+=.25})}
-  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+freeN*2500+tImb*1800+pen*.05};
+  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+freeN*12000+tImb*1800+pen*.05};
 }
 function generate(){
   if(!sumG()){toast('게임 수를 하나 이상 넣어 주세요');return null}
@@ -1135,7 +1136,7 @@ function generate(){
   const ps=S.players.filter(p=>p.on),mn=S.plan.some(g=>!isS(g.type))?4:2;if(ps.length<mn){toast(`참석자가 ${mn}명 이상이어야 해요`);return null}
   const t0=timing();let best=null;for(let i=0;i<160;i++){const t=trial(ps);if(!best||t.cost<best.cost)best=t}
   best.cfg=structuredClone({sport:S.sport,partner:S.partner,score:S.score,warm:S.warm,clean:S.clean,format:S.format,nTeams:S.nTeams,teamMode:S.teamMode,rank:S.rank,ranked:S.ranked,mode:S.mode,scale:S.scale,games:S.games,counts:S.counts,plan:S.plan,per:S.per,courts:S.courts,courtNames:S.courtNames,title:S.title,date:S.date,start:S.start,end:S.end,loc:S.loc,players:S.players});
-  best.ps=Object.fromEntries(ps.map(p=>[p.id,{...p}]));best.meta={sport:S.sport,partner:S.partner,score:S.score,warm:t0.warm,clean:t0.clean,ranked:S.ranked,format:S.format,teamMode:S.teamMode,nTeams:S.nTeams,rank:S.rank,title:S.title.trim()||autoTitle(),date:S.date,start:S.start,end:S.end,loc:S.loc,courts:S.courts,courtNames:S.courtNames.slice(),scale:S.scale,slot:t0.slot};
+  best.ps=Object.fromEntries(ps.map(p=>[p.id,{...p}]));best.meta={eng:2,sport:S.sport,partner:S.partner,score:S.score,warm:t0.warm,clean:t0.clean,ranked:S.ranked,format:S.format,teamMode:S.teamMode,nTeams:S.nTeams,rank:S.rank,title:S.title.trim()||autoTitle(),date:S.date,start:S.start,end:S.end,loc:S.loc,courts:S.courts,courtNames:S.courtNames.slice(),scale:S.scale,slot:t0.slot};
   const u=ps.filter(p=>!p.g).length;best.note=u?`성별 미정 ${u}명은 성별 무관 게임에만 넣었어요.`:'';
   return best;
 }
@@ -1190,7 +1191,7 @@ function applyPrefill(pre){
   renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup';
 }
 $('#bEdit').addEventListener('click',()=>{if(R.cfg)Object.assign(S,mig(structuredClone(R.cfg)));S.editing=R.id;S.sample=false;S.step=0;save();renderSettings();renderFmt();renderScale();renderStep();location.hash='setup'});
-const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);S={...S,...c};try{return generate()}finally{S=keep}};
+const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);c.per=!!c.per;S={...S,...c};try{if(!S.per){S.plan=[];sumG();buildPlan()}return generate()}finally{S=keep}};
 const done=async r=>{const keepCloud=R&&R.did&&(r.again||S.editing===R.id);
   if(keepCloud){const k={did:R.did,role:R.role,status:R.status,owner:R.owner,codes:R.codes,pid:R.pid};r.id=R.id;S.editing=null;save();delete r.again;R=Object.assign(r,k);await pushCloud({clearScores:true})}
   else if(CLOUD&&!GUEST){delete r.again;S.editing=null;save();try{const did=await createCloud(r);await openCloud(did);loadHome()}catch(e){R=r;saveR();toast('공유 저장에 실패해서 이 기기에만 저장했어요')}}
@@ -1254,7 +1255,7 @@ function renderResult(){
   $('#bHead').innerHTML=`<h3 class="sech">대진표</h3><details class="fair2"><summary>골고루 짜였는지 확인하기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
-  $('#rWarn').innerHTML='';
+  $('#rWarn').innerHTML=!m.eng&&(R.role==='host'||R.role==='co')&&!(R.cfg&&R.cfg.per)?'<p class="oldn">예전 규칙으로 짠 대진이에요. 아래 <b>다시 짜기</b>를 누르면 혼복·동성이 사람마다 고르게 새로 짜요.</p>':'';
   const EX=extras(m),exRow=e=>e?`<article class="round ex"><div class="rt"><b>${fmt(e.t0)} – ${fmt(e.t1)}</b></div><div class="exb">${e.label}</div></article>`:'';
   $('#rounds').innerHTML=exRow(EX.pre)+R.rounds.map((r,ri)=>`<article class="round"><div class="rt"><b>${fmt(r.t0)} – ${fmt(r.t1)}</b><span>${ri+1}라운드</span></div>
     <div class="courts">${r.games.map(g=>matchCard(g,ri)).join('')||'<p class="mut s">게임 없음</p>'}</div>
@@ -1759,7 +1760,7 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
 }catch(e){console.error(e)}})();
 renderSettings();renderFmt();renderScale();renderResult();renderStep();renderHome();showTab();
 // 테스트용 (?emu=1 일 때만): 대진 짜는 함수를 바깥에서 부를 수 있게
-if(/[?&]emu=1/.test(location.search))window.__T={get S(){return S},get FIX(){return FIX},mk,sumG,buildPlan,generate,renderReadout};
+if(/[?&]emu=1/.test(location.search))window.__T={get S(){return S},get R(){return R},get FIX(){return FIX},mk,sumG,buildPlan,generate,renderReadout};
 }
 </script>
 </body>
