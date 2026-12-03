@@ -2,7 +2,7 @@ name: 앱 배포 (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'firestore.rules', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - run: cp firestore.rules app/firestore.rules   # rules.html 복사 페이지용
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

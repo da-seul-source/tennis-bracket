@@ -71,7 +71,10 @@ brackets/{bracketId}              대진: 이름·날짜·방식 설정·상태�
 5. **Authentication → 설정 → 승인된 도메인**에 `da-seul-source.github.io` 를 추가한다.
 6. 웹 앱 설정(`firebaseConfig`)은 `app/index.html` 에 들어 있다. 웹 apiKey 는 공개돼도 되는 값이다. 그래도 [Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보](https://console.cloud.google.com/apis/credentials?project=tennis-bracket-35c47)에서 이 키의 **HTTP 리퍼러**를 `da-seul-source.github.io/*`, `tennis-bracket-35c47.firebaseapp.com/*` 로 제한해 두면 좋다. 서비스 계정 키(json)는 절대 커밋하지 않는다.
 7. 저장소 **Settings → Pages → Source** 를 **GitHub Actions** 로 바꾼다. (앱 자동 배포)
-8. 규칙과 인덱스 게시:
+8. 규칙 게시 — 셋 중 편한 방법:
+   - **폰에서**: [규칙 복사 페이지](https://da-seul-source.github.io/tennis-bracket/rules.html)에서 "규칙 전체 복사" → Firebase 규칙 탭에 붙여 넣고 게시.
+   - **자동 (한 번만 설정)**: Firebase 콘솔 → 프로젝트 설정 → 서비스 계정 → **새 비공개 키 생성**으로 받은 JSON 파일 내용을, 저장소 Settings → Secrets and variables → Actions → **New repository secret** 에 이름 `FIREBASE_SERVICE_ACCOUNT` 로 붙여 넣는다. 이후 `main` 에 규칙이 바뀌면 테스트 통과 뒤 자동 게시된다 (`.github/workflows/deploy-rules.yml`). 키 파일은 저장 후 지운다.
+   - **직접 명령어로**:
    ```bash
    npm install
    npx firebase login

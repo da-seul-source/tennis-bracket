@@ -1,0 +1,42 @@
+name: 규칙 자동 게시 (Firebase)
+# 저장소 Secrets 에 FIREBASE_SERVICE_ACCOUNT(서비스 계정 키 JSON 전체)가 있으면
+# main 에 규칙이 바뀔 때 테스트를 통과한 뒤 Firebase 에 자동으로 게시한다. 없으면 건너뛴다.
+on:
+  push:
+    branches: [main]
+    paths: ['firestore.rules', 'firestore.indexes.json']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: 키 확인
+        id: key
+        run: |
+          if [ -z "$SA" ]; then echo "FIREBASE_SERVICE_ACCOUNT 가 없어서 자동 게시를 건너뜁니다 (README 참고)"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.key.outputs.skip != '1'
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.skip != '1'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.key.outputs.skip != '1'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: steps.key.outputs.skip != '1'
+        run: npm ci
+      - if: steps.key.outputs.skip != '1'
+        name: 규칙 테스트
+        run: npm test
+      - if: steps.key.outputs.skip != '1'
+        name: Firebase 에 게시
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx firebase deploy --only firestore:rules,firestore:indexes --project tennis-bracket-35c47 --non-interactive --force
+          rm -f "$RUNNER_TEMP/sa.json"
