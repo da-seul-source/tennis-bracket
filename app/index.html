@@ -1357,7 +1357,7 @@ function renderResult(){
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
   const W=(R.warns||[]).filter(w=>Array.isArray(w));ADJ=new Map(W.map(w=>[w[0],w[1]]));
   $('#rWarn').innerHTML=!m.eng&&(R.role==='host'||R.role==='co')&&!(R.cfg&&R.cfg.per)?'<p class="oldn">예전 규칙으로 짠 대진이에요. 아래 <b>다시 짜기</b>를 누르면 혼복·동성이 사람마다 고르게 새로 짜요.</p>':'';
-  const EX=extras(m),exRow=e=>e?`<article class="round ex"><div class="exl"><b>${fmt(e.t0)} – ${fmt(e.t1)}</b><span>${e.label} ${e.t1-e.t0}분</span></div></article>`:'';
+  const EX=extras(m),exRow=e=>e?`<article class="round ex"><div class="rt"><b>${fmt(e.t0)} – ${fmt(e.t1)}</b></div><div class="exb">${e.label}</div></article>`:'';
   $('#rounds').innerHTML=exRow(EX.pre)+R.rounds.map((r,ri)=>`<article class="round"><div class="rt"><b>${fmt(r.t0)} – ${fmt(r.t1)}</b><span>${ri+1}라운드</span></div>
     <div class="courts">${r.games.map(g=>matchCard(g,ri)).join('')||'<p class="mut s">게임 없음</p>'}</div>
     ${r.rest.length?`<div class="rest">휴식 <b>${r.rest.map(id=>esc(P[id].name)).join(', ')}</b></div>`:''}</article>`).join('')+exRow(EX.post);
