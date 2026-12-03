@@ -1136,8 +1136,8 @@ function generate(){
   S.players.forEach((p,i)=>{if(!p.name)p.name='참가자 '+(i+1)});
   const ps=S.players.filter(p=>p.on),mn=S.plan.some(g=>!isS(g.type))?4:2;if(ps.length<mn){toast(`참석자가 ${mn}명 이상이어야 해요`);return null}
   const t0=timing();let best=null;for(let i=0;i<160;i++){const t=trial(ps);if(!best||t.cost<best.cost)best=t}
-  best.cfg=structuredClone({sport:S.sport,partner:S.partner,score:S.score,warm:S.warm,clean:S.clean,format:S.format,nTeams:S.nTeams,teamMode:S.teamMode,rank:S.rank,ranked:S.ranked,mode:S.mode,scale:S.scale,games:S.games,counts:S.counts,plan:S.plan,per:S.per,courts:S.courts,courtNames:S.courtNames,title:S.title,date:S.date,start:S.start,end:S.end,loc:S.loc,players:S.players});
-  best.ps=Object.fromEntries(ps.map(p=>[p.id,{...p}]));best.meta={eng:2,sport:S.sport,partner:S.partner,score:S.score,warm:t0.warm,clean:t0.clean,ranked:S.ranked,format:S.format,teamMode:S.teamMode,nTeams:S.nTeams,rank:S.rank,title:S.title.trim()||autoTitle(),date:S.date,start:S.start,end:S.end,loc:S.loc,courts:S.courts,courtNames:S.courtNames.slice(),scale:S.scale,slot:t0.slot};
+  best.cfg=structuredClone({src:S.src||'',sport:S.sport,partner:S.partner,score:S.score,warm:S.warm,clean:S.clean,format:S.format,nTeams:S.nTeams,teamMode:S.teamMode,rank:S.rank,ranked:S.ranked,mode:S.mode,scale:S.scale,games:S.games,counts:S.counts,plan:S.plan,per:S.per,courts:S.courts,courtNames:S.courtNames,title:S.title,date:S.date,start:S.start,end:S.end,loc:S.loc,players:S.players});
+  best.ps=Object.fromEntries(ps.map(p=>[p.id,{...p}]));best.meta={eng:2,src:S.src||'',sport:S.sport,partner:S.partner,score:S.score,warm:t0.warm,clean:t0.clean,ranked:S.ranked,format:S.format,teamMode:S.teamMode,nTeams:S.nTeams,rank:S.rank,title:S.title.trim()||autoTitle(),date:S.date,start:S.start,end:S.end,loc:S.loc,courts:S.courts,courtNames:S.courtNames.slice(),scale:S.scale,slot:t0.slot};
   const u=ps.filter(p=>!p.g).length;best.note=u?`성별 미정 ${u}명은 성별 무관 게임에만 넣었어요.`:'';
   return best;
 }
@@ -1179,11 +1179,12 @@ $('#slist').addEventListener('click',e=>{const m=e.target.closest('[data-more]')
   const b=e.target.closest('#sortSeg button');if(!b)return;SORT=b.dataset.v;try{localStorage.setItem('tbSort',SORT)}catch(x){}renderHome()});
 $('#joinBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}joinDialog()});
 $('#newBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}S.step=0;S.editing=null;
-  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';S.courts=1;S.courtNames=['1'];S.counts={WD:0,XD:0,MD:0,SD:0,ANY:0,AUTO:0,PAIR:0,SW:0,SM:0,S:0};S.plan=[];S.per=false;
+  if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.src='';S.title='';S.loc='';S.courts=1;S.courtNames=['1'];S.counts={WD:0,XD:0,MD:0,SD:0,ANY:0,AUTO:0,PAIR:0,SW:0,SM:0,S:0};S.plan=[];S.per=false;
   {const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/30)*30,hm=x=>pad(Math.floor(x/60)%24)+':'+pad(x%60);if(m>=1440)n.setDate(n.getDate()+1);S.date=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());S.start=hm(m%1440);S.end=hm((m+120)%1440)}/* 지금 기준: 시작은 30분 단위로 올림, 2시간 */S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
 function applyPrefill(pre){
   $('#newBtn').click();if(!CLOUD)return;
   const okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||''),okT=v=>/^\d{2}:\d{2}$/.test(v||'');
+  if(/^[A-Za-z0-9:_-]{1,64}$/.test(pre.src||''))S.src=pre.src;
   if(pre.title)S.title=String(pre.title).slice(0,40);if(pre.loc)S.loc=String(pre.loc).slice(0,40);
   if(okD(pre.date))S.date=pre.date;if(okT(pre.start))S.start=pre.start;if(okT(pre.end))S.end=pre.end;
   const n=Math.min(10,Math.max(1,parseInt(pre.courts)||1));S.courts=n;S.courtNames=Array.from({length:n},(_,i)=>String(i+1));
@@ -1557,7 +1558,7 @@ async function names(){} // 멤버 이름은 대진을 열 때 members 에서 �
 const nm=id=>id===ME?'나':(NAMES[id]||'멤버');
 const myName=()=>((USER&&(USER.displayName||(USER.email||'').split('@')[0]))||'멤버').slice(0,60);
 const packR=r=>{const o=structuredClone(r);['did','role','status','owner','codes','links','pid','upd','gen'].forEach(k=>delete o[k]);o.rounds.forEach(x=>x.games.forEach(g=>{g.sa='';g.sb='';delete g.by;delete g.at;delete g.ver}));return JSON.stringify(o)};
-const metaOf=r=>({title:String(r.meta.title||'테니스').slice(0,60),date:String(r.meta.date||'').slice(0,10),start:r.meta.start||'',end:r.meta.end||'',location:r.meta.loc||''});
+const metaOf=r=>({title:String(r.meta.title||'테니스').slice(0,60),date:String(r.meta.date||'').slice(0,10),start:r.meta.start||'',end:r.meta.end||'',location:r.meta.loc||'',...(r.meta.src?{src:String(r.meta.src).slice(0,64)}:{})});
 const setOf=r=>({sport:r.meta.sport||'',format:r.meta.format||'',score:r.meta.score||'',partner:r.meta.partner||''});
 const gid=n=>`${R.gen||1}_${n}`;
 function applyGS(){if(!R)return;R.rounds.forEach(x=>x.games.forEach(g=>{const s=GS[g.n];if(s){g.sa=s.sa;g.sb=s.sb;g.by=s.by;g.at=s.at;g.ver=s.ver}else{g.sa='';g.sb='';delete g.by;delete g.at;g.ver=0}}))}
@@ -1629,7 +1630,7 @@ async function loadHome(){if(!CLOUD||GUEST)return renderHome();
   const out=[];
   try{const s=await FS.getDocs(FS.query(FS.collectionGroup(DB,'members'),FS.where('uid','==',ME)));
     await Promise.all(s.docs.map(async x=>{const did=x.ref.parent.parent.id,m=x.data(),d=await fget('brackets/'+did);if(!d||d.deletedAt)return;
-      let t=0;try{JSON.parse(d.layout).rounds.forEach(r=>t+=r.games.length)}catch(e){}out.push({did,role:m.role,status:d.status||'live',t,title:d.title,date:d.date,start:d.start,end:d.end,loc:d.location,upd:msOf(d.updatedAt)||msOf(d.createdAt)||0})}))}catch(e){console.error(e)}
+      let t=0;try{JSON.parse(d.layout).rounds.forEach(r=>t+=r.games.length)}catch(e){}out.push({did,src:d.src||'',role:m.role,status:d.status||'live',t,title:d.title,date:d.date,start:d.start,end:d.end,loc:d.location,upd:msOf(d.updatedAt)||msOf(d.createdAt)||0})}))}catch(e){console.error(e)}
   CL=out;renderHome()}
 let SORT=(()=>{try{return localStorage.getItem('tbSort')||'date'}catch(e){return 'date'}})();
 const sortCL=()=>CL.sort(SORT==='upd'?(a,b)=>b.upd-a.upd:(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.start||'').localeCompare(a.start||'')||b.upd-a.upd);
@@ -1737,9 +1738,9 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
   if(join)PENDING_JOIN=join;
   // 캘린더 등에서 ?new=1&title=..&date=..&start=..&end=..&loc=..&courts=N&cn=3,4&p=이름~F|이름~M 로 열면 새 대진에 값을 채운다.
   // 로그인 전이어도 남도록 이 기기에 잠깐 보관하고, 주소의 쿼리는 지운다.
-  if(q.get('new')==='1'){const pre={t:Date.now()};for(const k of ['title','date','start','end','loc','courts','cn','p'])if(q.get(k)!=null)pre[k]=q.get(k);
+  if(q.get('new')==='1'){const pre={t:Date.now()};for(const k of ['title','date','start','end','loc','courts','cn','p','src'])if(q.get(k)!=null)pre[k]=q.get(k);
     try{localStorage.setItem('tbkNew',JSON.stringify(pre))}catch(e){}
-    const keep=new URLSearchParams(location.search);['new','title','date','start','end','loc','courts','cn','p'].forEach(k=>keep.delete(k));const qs=keep.toString();
+    const keep=new URLSearchParams(location.search);['new','title','date','start','end','loc','courts','cn','p','src'].forEach(k=>keep.delete(k));const qs=keep.toString();
     history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#home')}
   let first=true;
   Au.onAuthStateChanged(AUTH,async u=>{USER=u;ME=u?u.uid:null;
@@ -1753,7 +1754,9 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
     if(u)await migrateLocal();
     {let pre=null;try{pre=JSON.parse(localStorage.getItem('tbkNew')||'null')}catch(e){}
       if(pre&&Date.now()-pre.t>3600e3){try{localStorage.removeItem('tbkNew')}catch(e){}pre=null}
-      if(pre){if(!u){needLogin();return}try{localStorage.removeItem('tbkNew')}catch(e){}applyPrefill(pre);return}}
+      if(pre){if(!u){needLogin();return}try{localStorage.removeItem('tbkNew')}catch(e){}
+        const hit=pre.src&&CL.find(c=>c.src===pre.src);if(hit&&await openCloud(hit.did)){location.hash='bracket';showTab();return}
+        applyPrefill(pre);return}}
     if(PENDING_JOIN){const c=PENDING_JOIN;if(u){PENDING_JOIN=null;history.replaceState(null,'',location.pathname+'#home');location.hash='home';showTab()}joinDialog(c);return}
     if(u&&first){first=false;let last=null;try{last=localStorage.getItem('tbk1d')}catch(e){}
       if(last&&(location.hash==='#bracket'||location.hash==='#rank')){if(!(await openCloud(last,{quiet:true})))location.hash='home';showTab()}}

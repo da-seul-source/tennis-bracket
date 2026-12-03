@@ -108,7 +108,8 @@ service cloud.firestore {
           && d.status in ['ready', 'live', 'done']
           && d.ownerUid is string
           && d.settings is map
-          && optTime(d.deletedAt);
+          && optTime(d.deletedAt)
+          && (!('src' in d) || isStr(d.src, 64));
       }
 
       allow get: if canRead(b);
