@@ -205,6 +205,33 @@ describe('초대 · 참여', () => {
   });
 });
 
+describe('채팅', () => {
+  const msg = (uid, role, text = '안녕') => ({ uid, name: uid, role, text, at: serverTimestamp() });
+  test('운영진방: 주최자·운영자만 읽고 쓴다', async () => {
+    await assertSucceeds(setDoc(doc(D.host, `brackets/${B}/chatStaff/a1`), msg('host', 'host')));
+    await assertSucceeds(setDoc(doc(D.co, `brackets/${B}/chatStaff/a2`), msg('co', 'co')));
+    await assertSucceeds(getDocs(collection(D.co, `brackets/${B}/chatStaff`)));
+    for (const k of ['pl', 'vw', 'out']) {
+      await assertFails(getDocs(collection(D[k], `brackets/${B}/chatStaff`)));
+      await assertFails(setDoc(doc(D[k], `brackets/${B}/chatStaff/x${k}`), msg(k, k === 'pl' ? 'player' : 'viewer')));
+    }
+  });
+  test('참가자방: 관전자까지 멤버는 읽고 쓰고, 외부인은 못 한다. 역할·이름 위조와 수정은 막힌다', async () => {
+    await assertSucceeds(setDoc(doc(D.vw, `brackets/${B}/chatAll/v1`), msg('vw', 'viewer')));
+    await assertSucceeds(setDoc(doc(D.pl, `brackets/${B}/chatAll/p1`), msg('pl', 'player')));
+    await assertSucceeds(getDocs(collection(D.vw, `brackets/${B}/chatAll`)));
+    await assertFails(getDocs(collection(D.out, `brackets/${B}/chatAll`)));
+    await assertFails(setDoc(doc(D.out, `brackets/${B}/chatAll/o1`), msg('out', 'viewer')));
+    await assertFails(setDoc(doc(D.pl, `brackets/${B}/chatAll/p2`), msg('pl', 'host')));
+    await assertFails(setDoc(doc(D.pl, `brackets/${B}/chatAll/p3`), msg('vw', 'viewer')));
+    await assertFails(setDoc(doc(D.pl, `brackets/${B}/chatAll/p4`), msg('pl', 'player', 'x'.repeat(501))));
+    await assertFails(updateDoc(doc(D.pl, `brackets/${B}/chatAll/p1`), { text: '고침' }));
+    await assertFails(deleteDoc(doc(D.vw, `brackets/${B}/chatAll/p1`)));
+    await assertSucceeds(deleteDoc(doc(D.pl, `brackets/${B}/chatAll/p1`)));
+    await assertSucceeds(deleteDoc(doc(D.co, `brackets/${B}/chatAll/v1`)));
+  });
+});
+
 describe('점수', () => {
   test('참가자는 모든 경기 점수를 넣고, 마지막 수정자·시각·기록이 남는다', async () => {
     const v = await score(D.pl, 'pl', 0, 6, 4);

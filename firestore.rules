@@ -305,6 +305,28 @@ service cloud.firestore {
       }
 
       // ---------------- 경기 일정 + 점수 ----------------
+      // ---------------- 채팅 ----------------
+      // 운영진방(주최자·운영자)과 참가자방(관전자까지 멤버 모두). 고칠 수 없고, 오래된 건 운영진이 지운다.
+      function validChat(d) {
+        return d.keys().hasOnly(['uid', 'name', 'role', 'text', 'at'])
+          && d.uid == uid() && d.at == request.time
+          && d.text is string && d.text.size() > 0 && d.text.size() <= 500
+          && isStr(d.name, 60)
+          && d.role == get(memberPath(b, uid())).data.role;
+      }
+      match /chatStaff/{cid} {
+        allow read: if roleIn(b, ['host', 'co']) && alive(b);
+        allow create: if roleIn(b, ['host', 'co']) && alive(b) && validChat(request.resource.data);
+        allow update: if false;
+        allow delete: if roleIn(b, ['host', 'co']);
+      }
+      match /chatAll/{cid} {
+        allow read: if isMember(b) && alive(b);
+        allow create: if isMember(b) && alive(b) && validChat(request.resource.data);
+        allow update: if false;
+        allow delete: if (isMember(b) && resource.data.uid == uid()) || roleIn(b, ['host', 'co']);
+      }
+
       match /matches/{mid} {
         function scoreKeys() { return ['scoreA', 'scoreB', 'version', 'updatedBy', 'updatedAt']; }
         function validScore(v) { return v == null || (v is int && v >= 0 && v <= 99); }
