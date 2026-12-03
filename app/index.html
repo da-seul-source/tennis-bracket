@@ -459,6 +459,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .recg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:var(--fs-m);color:var(--mut)}.recg b{color:var(--ink)}
 .recg button{flex:none}
 .emptyp{text-align:center;padding:22px 10px;color:var(--mut);font-size:var(--fs-m)}.emptyp button{margin-top:10px}
+.sitem .more{width:40px;height:40px;padding:0;border:0;background:transparent;font-size:20px;color:var(--mut);border-radius:10px}
+.sitem .tags i.st-soon{background:var(--p50,#eef2ff);color:var(--p800,#1b44ad)}.sitem .tags i.st-done{background:var(--soft);color:var(--mut)}
+button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec;border-color:#fed7c7}
+.sortb{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:var(--fs-s);color:var(--mut)}.sortb .seg button{height:30px;font-size:var(--fs-s)}
 .gnote{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .mbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px;font-size:var(--fs-m);color:var(--mut)}.mbar b{color:var(--p800);font-weight:600}
 .mlist{display:grid;gap:2px}.mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.mrow>div{flex:1;min-width:0}.mrow b{display:block;font-weight:500;font-size:var(--fs-b)}.mrow small{color:var(--mut);font-size:var(--fs-s)}.mrow select{width:auto;height:36px;font-size:var(--fs-m)}
@@ -466,6 +470,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .sitem .up{height:32px;font-size:var(--fs-s);margin-right:2px}
 .sitem{grid-template-columns:minmax(0,1fr) auto auto}
 .md .lbl{margin:18px 0 6px;font-size:var(--fs-s);color:var(--mut)}
+/* 나란히 놓이는 큰 버튼 공통: 목록 위 두 버튼, 아래 고정 바(이전/다음, 다시 짜기/공유하기), 창 아래 버튼 */
+:root{--btn-h:48px;--btn-fs:var(--fs-b);--btn-fw:700}
+.hact>button,.dockin>button,.md .row>button{height:var(--btn-h);font-size:var(--btn-fs);font-weight:var(--btn-fw);line-height:1;letter-spacing:0;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:none}
+.md .row>button{--btn-h:44px}
+.hact>button svg,.dockin>button svg{width:18px;height:18px;flex:none}
+#rDock .dockin>button{flex:1 1 0;min-width:0}
 </style>
 </head>
 <body>
@@ -949,7 +959,7 @@ function combos(a,k,start=0,cur=[],out=[]){if(cur.length===k){out.push(cur.slice
    5. 마음에 안 들면 다시 섞기 */
 function trial(ps){
   const plays={},rests={},pc={},oc={},played=new Set(),warns=[];ps.forEach(p=>{plays[p.id]=0;rests[p.id]=0});
-  let pen=0,gn=0;const rounds=[],t=timing(),start=toMin(S.start)+t.warm,fmt=S.format,tmOf=g=>fmt==='team'&&(g.tm||S.teamMode)==='vs';
+  let pen=0,gn=0,bal=0;const rounds=[],t=timing(),start=toMin(S.start)+t.warm,fmt=S.format,tmOf=g=>fmt==='team'&&(g.tm||S.teamMode)==='vs';
   const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
   const rem=S.plan.map((g,i)=>i);
   const need=(type,f,m)=>type==='SW'?f>=1:type==='SM'?m>=1:type==='S'?f+m>=1:type==='WD'?f>=2:type==='MD'?m>=2:type==='XD'?f>=1&&m>=1:f+m>=2;
@@ -1019,6 +1029,8 @@ function trial(ps){
           const sm=a=>a.reduce((t,p)=>t+norm(p),0),d=Math.abs(sm(A)-sm(B));
           x+=d*(mode==='balance'?30:mode==='random'?0:mode==='level'?20:12);
           if(mode==='mix'&&K===4&&(A[0].vet===A[1].vet||B[0].vet===B[1].vet))x+=300;
+          // 성별 무관: 성별은 안 따지지만, 실력이 비슷하면 남남 대 여여보다 섞인 편을 조금 더 고른다
+          if(type==='ANY'&&K===4){const gs=X=>X.map(p=>p.g).sort().join('');const ga=gs(A),gb=gs(B);if((ga==='MM'&&gb==='FF')||(ga==='FF'&&gb==='MM'))x+=45}
           // 원칙 4: 같은 파트너·같은 상대 반복 벌점 (반복 횟수 제곱)
           if(!sg&&!pr){const a=pc[key(A[0].id,A[1].id)]||0,b=pc[key(B[0].id,B[1].id)]||0;x+=((a+1)**2-1)*90+((b+1)**2-1)*90}
           for(const a of A)for(const b of B){const o=oc[key(a.id,b.id)]||0;x+=((o+1)**2-1)*(pr||sg?60:30)}
@@ -1029,6 +1041,7 @@ function trial(ps){
       }
       if(!best){gn--;continue}pen+=bs;
       const {A,B,q}=best;q.forEach(p=>{used.add(p.id);plays[p.id]++;played.add(p.id)});
+      {const sm=X=>X.reduce((t,p)=>t+norm(p),0),d=Math.abs(sm(A)-sm(B));if(mode==='balance'||mode==='level')bal+=d*d}
       if(A.length===2){pc[key(A[0].id,A[1].id)]=(pc[key(A[0].id,A[1].id)]||0)+1;pc[key(B[0].id,B[1].id)]=(pc[key(B[0].id,B[1].id)]||0)+1}
       if(tvs){const tk='T'+key(String(A[0].team),String(B[0].team));oc[tk]=(oc[tk]||0)+1;if(A.some(p=>p.team!==A[0].team)||B.some(p=>p.team!==B[0].team)||A[0].team===B[0].team)warns.push([gn,'팀 인원이 모자라 팀을 섞었어요'])}
       for(const a of A)for(const b of B)oc[key(a.id,b.id)]=(oc[key(a.id,b.id)]||0)+1;
@@ -1044,7 +1057,7 @@ function trial(ps){
   let pRep=0,oRep=0;for(const k in pc)pRep+=Math.max(0,pc[k]-1);for(const k in oc)if(k[0]!=='T')oRep+=Math.max(0,oc[k]-1);
   // 연속 휴식 횟수
   let dblRest=0;for(let r=1;r<rounds.length;r++)for(const id of rounds[r].rest)if(rounds[r-1].rest.includes(id))dblRest++;
-  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+pen*.05};
+  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+pen*.05};
 }
 function generate(){
   if(!sumG()){toast('게임 수를 하나 이상 넣어 주세요');return null}
@@ -1077,7 +1090,8 @@ function renderHome(){
   if(!CLOUD){$('#homeNote').textContent='';
     $('#slist').innerHTML=`<div class="empty" style="padding:32px 10px"><p>구글로 로그인하면 내 대진이 계정에 저장되고, 친구를 초대해 함께 점수를 넣을 수 있어요.</p><button id="loginBtn" class="pri" style="width:100%">구글로 로그인</button></div>`;return}
   $('#homeNote').innerHTML='';if(!location.hash||location.hash==='#home')renderTopAct(false);
-  $('#slist').innerHTML=(CL.length?CL.map(cloudItem).join(''):`<div class="empty" style="padding:24px 10px"><p>아직 대진이 없어요.<br>새로 만들거나, 받은 초대 링크로 참여해 보세요.</p></div>`);
+  sortCL();
+  $('#slist').innerHTML=(CL.length>1?`<div class="sortb"><span>${CL.length}개</span><div class="seg" id="sortSeg"><button data-v="date" aria-pressed="${SORT==='date'}">날짜순</button><button data-v="upd" aria-pressed="${SORT==='upd'}">최근 수정순</button></div></div>`:'')+(CL.length?CL.map(cloudItem).join(''):`<div class="empty" style="padding:24px 10px"><p>아직 대진이 없어요.<br>새로 만들거나, 받은 초대 링크로 참여해 보세요.</p></div>`);
 }
 $('#slist').addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),cl=e.target.closest('[data-cl]'),up=e.target.closest('[data-up]');
   if(e.target.closest('#loginBtn')){login();return}
@@ -1087,6 +1101,9 @@ $('#slist').addEventListener('click',async e=>{const o=e.target.closest('[data-o
     toast('대진을 지웠어요','되돌리기',()=>{LIST.splice(i,0,gone);saveList();renderHome()})}});
 function needLogin(){modal(`<h3>로그인이 필요해요</h3><p>대진은 내 계정에 저장돼요. 구글로 로그인하면 바로 만들 수 있어요.</p><div class="row" style="justify-content:flex-end"><button id="mClose">취소</button><button class="pri" id="mOk">구글로 로그인</button></div>`);$('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{closeModal();login()}}
 window.addEventListener('hashchange',()=>{if(location.hash==='#setup'&&!CLOUD&&FS){location.hash='home';needLogin()}});
+$('#slist').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){e.stopPropagation();const c=CL.find(x=>x.did===m.dataset.more);if(!c)return;
+  modal(`<h3>${esc(c.title)}</h3><div class="sheetb"><button id="mDel" class="danger"><span>대진 삭제</span><small>모든 멤버의 목록에서 사라져요</small></button></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button id="mClose">닫기</button></div>`);$('#mClose').onclick=closeModal;$('#mDel').onclick=()=>askDelete(c.did,c.title);return}
+  const b=e.target.closest('#sortSeg button');if(!b)return;SORT=b.dataset.v;try{localStorage.setItem('tbSort',SORT)}catch(x){}renderHome()});
 $('#joinBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}joinDialog()});
 $('#newBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}S.step=0;S.editing=null;
   if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
@@ -1097,7 +1114,10 @@ const done=async r=>{const keepCloud=R&&R.did&&(r.again||S.editing===R.id);
   else if(CLOUD&&!GUEST){delete r.again;S.editing=null;save();try{const did=await createCloud(r);await openCloud(did);loadHome()}catch(e){R=r;saveR();toast('공유 저장에 실패해서 이 기기에만 저장했어요')}}
   else{if(r.again&&R&&R.id)r.id=R.id;else if(S.editing){r.id=S.editing;S.editing=null;save()}delete r.again;R=r;saveR()}
   renderResult();if(location.hash!=='#bracket')location.hash='bracket';else showTab();window.scrollTo(0,0)};
-$('#goBtn').addEventListener('click',()=>{if(S.step<steps().length-1){go(1);return}const r=generate();if(!r)return;play(()=>done(r))});
+// 대진 짜기를 두 번 눌러도 대진이 두 개 생기지 않게: 저장이 끝날 때까지 잠근다
+let MAKING=false;
+$('#goBtn').addEventListener('click',()=>{if(S.step<steps().length-1){go(1);return}if(MAKING)return;const r=generate();if(!r)return;MAKING=true;$('#goBtn').disabled=true;
+  play(async()=>{try{await done(r)}finally{MAKING=false;$('#goBtn').disabled=false}})});
 $('#bAgain').addEventListener('click',()=>{const had=R&&R.rounds.some(x=>x.games.some(g=>g.sa!==''));
   if(had){modal(`<h3>다시 섞을까요?</h3><p>지금 대진에 입력한 점수가 사라져요.</p><div class="row" style="justify-content:flex-end"><button id="mClose">취소</button><button class="pri" id="mOk">다시 섞기</button></div>`);$('#mClose').onclick=closeModal;$('#mOk').onclick=()=>{closeModal();const r=regen();if(r){r.again=1;play(()=>done(r))}};return}
   const r=regen();if(!r)return;r.again=1;play(()=>done(r))});
@@ -1518,9 +1538,12 @@ async function loadHome(){if(!CLOUD||GUEST)return renderHome();
   const out=[];
   try{const s=await FS.getDocs(FS.query(FS.collectionGroup(DB,'members'),FS.where('uid','==',ME)));
     await Promise.all(s.docs.map(async x=>{const did=x.ref.parent.parent.id,m=x.data(),d=await fget('brackets/'+did);if(!d||d.deletedAt)return;
-      let t=0;try{JSON.parse(d.layout).rounds.forEach(r=>t+=r.games.length)}catch(e){}out.push({did,role:m.role,status:d.status||'live',t,title:d.title,date:d.date,start:d.start,end:d.end,loc:d.location})}))}catch(e){console.error(e)}
-  CL=out.sort((a,b)=>(b.date||'').localeCompare(a.date||''));renderHome()}
-const cloudItem=c=>`<div class="sitem"><button data-cl="${esc(c.did)}"><b>${esc(c.title)}</b><span>${esc(wd(c.date))} ${esc(c.start)}–${esc(c.end)}${c.loc?' · '+esc(c.loc):''}</span><span class="tags"><i>${ROLE[c.role]||''}</i><i>${c.t}게임</i><i class="${c.status==='done'?'':'live'}">${c.status==='done'?'끝남':'진행 중'}</i></span></button><span></span></div>`;
+      let t=0;try{JSON.parse(d.layout).rounds.forEach(r=>t+=r.games.length)}catch(e){}out.push({did,role:m.role,status:d.status||'live',t,title:d.title,date:d.date,start:d.start,end:d.end,loc:d.location,upd:msOf(d.updatedAt)||msOf(d.createdAt)||0})}))}catch(e){console.error(e)}
+  CL=out;renderHome()}
+let SORT=(()=>{try{return localStorage.getItem('tbSort')||'date'}catch(e){return 'date'}})();
+const sortCL=()=>CL.sort(SORT==='upd'?(a,b)=>b.upd-a.upd:(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.start||'').localeCompare(a.start||'')||b.upd-a.upd);
+const cloudItem=c=>`<div class="sitem"><button data-cl="${esc(c.did)}"><b>${esc(c.title)}</b><span>${esc(wd(c.date))} ${esc(c.start)}–${esc(c.end)}${c.loc?' · '+esc(c.loc):''}</span><span class="tags"><i>${ROLE[c.role]||''}</i><i>${c.t}게임</i>${stTag(c)}</span></button>${c.role==='host'?`<button class="more" data-more="${esc(c.did)}" aria-label="더보기">⋯</button>`:'<span></span>'}</div>`;
+const stTag=c=>{const td=today();const k=c.status==='done'||(c.date&&c.date<td)?['done','끝남']:c.date===td?['live','오늘']:['soon','예정'];return `<i class="st-${k[0]}${k[0]==='live'?' live':''}">${k[1]}</i>`};
 
 /* 점수 저장: 내가 본 version 에서 1 올리고 수정 기록을 같이 남긴다. 먼저 바뀌었으면 {conflict, cur} */
 async function saveScoreFB(g,sa,sb,seen){const ref=D(`brackets/${R.did}/matches/${gid(g.n)}`),A=sa===''?null:Math.min(99,+sa),B=sb===''?null:Math.min(99,+sb);
@@ -1598,10 +1621,12 @@ async function membersSheet(){
   $('#stBtn')&&($('#stBtn').onclick=async()=>{const st=R.status==='done'?'live':'done';try{await FS.updateDoc(D('brackets/'+did),{status:st,updatedAt:TS(),updatedBy:ME});R.status=st;renderResult();toast(st==='done'?'경기를 끝냈어요':'다시 진행 중이에요');membersSheet()}catch(e){fail(e)}});
   $('#leaveBtn')&&($('#leaveBtn').onclick=()=>{modal(`<h3>이 대진에서 나갈까요?</h3><p>입력한 점수는 남아요. 다시 들어오려면 초대 링크가 필요해요.</p><div class="row" style="justify-content:flex-end"><button id="mClose">취소</button><button class="pri" id="mOk">나가기</button></div>`);$('#mClose').onclick=closeModal;
     $('#mOk').onclick=async()=>{unsub();try{await FS.deleteDoc(D(`brackets/${did}/members/${ME}`))}catch(e){return fail(e)}R=null;closeModal();location.hash='home';loadHome();renderResult();toast('대진에서 나왔어요')}});
-  $('#delBtn')&&($('#delBtn').onclick=()=>{const tt=R.meta.title||'테니스';modal(`<h3>대진을 삭제할까요?</h3><p>멤버 모두의 목록에서 사라져요. 30일 동안 휴지통에 보관돼요. 확인하려면 대진 이름 <b>${esc(tt)}</b>을(를) 그대로 입력하세요.</p><input id="delIn" autocomplete="off"><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="mClose">취소</button><button class="pri" id="mOk" disabled>삭제</button></div>`);
-    $('#mClose').onclick=closeModal;$('#delIn').oninput=e=>{$('#mOk').disabled=e.target.value.trim()!==tt};
-    $('#mOk').onclick=async()=>{unsub();try{await FS.updateDoc(D('brackets/'+did),{deletedAt:TS(),updatedAt:TS(),updatedBy:ME})}catch(e){return fail(e)}R=null;closeModal();location.hash='home';loadHome();renderResult();toast('대진을 삭제했어요')}});
+  $('#delBtn')&&($('#delBtn').onclick=()=>askDelete(did,R.meta.title||'테니스'));
 }
+function askDelete(did,tt){modal(`<h3>'${esc(tt)}' 대진을 삭제할까요?</h3><p class="mut s">모든 멤버의 목록에서 사라져요.</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mClose">취소</button><button class="danger" id="mOk">삭제</button></div>`);
+  $('#mClose').onclick=closeModal;
+  $('#mOk').onclick=async()=>{$('#mOk').disabled=true;const open=R&&R.did===did;if(open)unsub();try{await FS.updateDoc(D('brackets/'+did),{deletedAt:TS(),updatedAt:TS(),updatedBy:ME})}catch(e){console.error(e);$('#mOk').disabled=false;toast('삭제하지 못했어요. 주최자만 삭제할 수 있어요');return}
+    if(open){R=null;renderResult()}closeModal();location.hash='home';loadHome();toast('대진을 삭제했어요')}}
 /* 예전에 이 기기에만 저장했던 대진은 로그인하면 내 계정으로 자동으로 옮긴다 */
 let MIGRATING=false;
 // 로그인 이벤트가 두 번 와도 한 번만 옮기게: 잠그고, 옮기기 전에 목록에서 먼저 뺀다(실패하면 되돌림)
@@ -1635,6 +1660,8 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
   });
 }catch(e){console.error(e)}})();
 renderSettings();renderFmt();renderScale();renderResult();renderStep();renderHome();showTab();
+// 테스트용 (?emu=1 일 때만): 대진 짜는 함수를 바깥에서 부를 수 있게
+if(/[?&]emu=1/.test(location.search))window.__T={get S(){return S},mk,sumG,buildPlan,generate};
 }
 </script>
 </body>
