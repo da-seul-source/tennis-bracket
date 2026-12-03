@@ -9,8 +9,10 @@
 // 새 버전 확인: 배포할 때 BUILD 값과 version.txt 를 같은 커밋으로 채운다.
 // 폰 브라우저가 예전 화면을 붙잡고 있으면 한 번만 새로 불러온다.
 (function(){var BUILD='__BUILD__';if(BUILD.indexOf('__')===0)return;
-  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
-    if(!v||v===BUILD)return;var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString())}).catch(function(){})})();
+  /* 앱을 켜 둔 채로 돌아와도 새 버전이면 바로 새로고침한다 (폰은 탭을 메모리에 오래 둔다) */
+  function chk(){fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
+    if(!v||v===BUILD)return;var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString())}).catch(function(){})}
+  chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});setInterval(function(){if(document.visibilityState==='visible')chk()},300000)})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -601,7 +603,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
       <div class="pgbox" id="pgbox"><p class="lbl2" style="margin-top:0">라운드마다 코트별로 정하기</p><div class="tbl" id="glist"></div></div>
       <details class="more" id="tyHint" style="margin-top:8px"><summary>ⓘ 여복·혼복·남복은 앱이 이렇게 정해요</summary><ol class="rules">
         <li>한 사람당 게임 수를 먼저 똑같이 맞춰요. 차이는 많아야 1게임이에요.</li>
-        <li>라운드마다 코트에 나오는 사람의 남녀를 보고 혼복·여복·남복으로 나눠요. 한 사람이 혼복과 동성 복식을 번갈아 치도록 섞어요.</li>
+        <li>라운드마다 코트에 나오는 사람의 남녀를 보고 혼복·여복·남복으로 나눠요. 한 사람이 혼복과 여복·남복을 번갈아 치도록 섞어요.</li>
         <li>자유복식은 남녀 수 때문에 혼복·여복·남복을 만들 수 없는 코트에서만 해요(예: 여1 남3, 여3 남1). 혼복이 되면 같은 파트너를 또 만나더라도 혼복으로 짜요.</li>
         <li>양 편 실력 합이 비슷하게 맞춰요.</li>
         <li>같은 파트너, 같은 상대는 최대한 덜 겹치게 해요.</li>
@@ -842,7 +844,7 @@ function buildPlan(){
     if(!best)best=FREE;left[best]--;out.push({type:best,mode:old[i]&&old[i].type===best?old[i].mode:''})}
   S.plan=out;
 }
-const PTY={AUTO:'자동',XD:'혼성복식',SD:'동성복식',ANY:'자유복식',S:'단식',WD:'여자복식',MD:'남자복식',SW:'여자단식',SM:'남자단식',PAIR:'페어전'},PTO=['AUTO','XD','SD','ANY','S','WD','MD','SW','SM','PAIR'];
+const PTY={AUTO:'자동',XD:'혼성복식',SD:'여복·남복',ANY:'자유복식',S:'단식',WD:'여자복식',MD:'남자복식',SW:'여자단식',SM:'남자단식',PAIR:'페어전'},PTO=['AUTO','XD','SD','ANY','S','WD','MD','SW','SM','PAIR'];
 const cs=n=>/^\d+$/.test(n)?n+'번':n;
 const perOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):['AUTO','XD','SD','ANY','S'].includes(k);
 const typeOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):k!=='PAIR'&&(S.sport==='mixed'||!isS(k));
@@ -1269,7 +1271,7 @@ function renderResult(){
 function typeTable(){if(!R||R.meta.sport==='single'||R.meta.format==='pair')return '';const P=R.ps,t={};Object.keys(P).forEach(id=>t[id]={g:0,x:0,s:0,f:0,S:0});
   R.rounds.forEach(rd=>rd.games.forEach(g=>[...g.A,...g.B].forEach(id=>{const o=t[id];if(!o)return;o.g++;if(g.type==='XD')o.x++;else if(g.type==='WD'||g.type==='MD')o.s++;else if(isS(g.type))o.S++;else o.f++})));
   const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S);
-  return `<table class="ttab"><thead><tr><th></th><th>게임</th><th>혼복</th><th>동성</th>${hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}</tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td><td>${o.x}</td><td>${o.s}</td>${hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}</tr>`}).join('')}</tbody></table>`}
+  return `<table class="ttab"><thead><tr><th></th><th>게임</th><th>혼복</th><th>여복·남복</th>${hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}</tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td><td>${o.x}</td><td>${o.s}</td>${hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}</tr>`}).join('')}</tbody></table>`}
 const gxc=g=>g==='F'?'<i class="gx gF" aria-label="여">여</i>':g==='M'?'<i class="gx gM" aria-label="남">남</i>':'';
 const ppl=(id,sz=30)=>{const P=R.ps;return `<div class="p">${av(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
 function matchCard(g,ri){
