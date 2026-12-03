@@ -1166,11 +1166,61 @@ function trial(ps){
   let xsImb=0;{const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2){const d=Math.abs(o.x-o.s)-((o.x+o.s)%2);if(d>0)xsImb+=d}})}
   return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+o3*2500+bal*300+freeN*12000+tImb*1800+xsImb*4000+pen*.05};
 }
+// 다 짠 대진 다듬기: 같은 라운드 안에서 같은 성별끼리(다른 칸·같은 칸 반대편·쉬는 사람) 맞바꿔 보고, 더 나아지면 남긴다.
+// 게임 종류(혼복·여복·남복)는 그대로 두고, 우선순위는 게임 수 > 혼복·여복남복 반반 > 같은 파트너 > 실력 균형 > 같은 상대 > 연속 쉼
+function scoreR(rounds,ps,P,mode,useT){
+  const plays={},pat={},pc={},oc={},key=(a,b)=>a<b?a+'|'+b:b+'|'+a;ps.forEach(p=>{plays[p.id]=0;pat[p.id]={x:0,s:0}});
+  let bal=0,vp=0;const nv=id=>norm(P[id]);
+  for(const r of rounds)for(const g of r.games){const A=g.A,B=g.B,K=A.length+B.length;
+    for(const id of A)plays[id]++;for(const id of B)plays[id]++;
+    if(A.length===2){const a=key(A[0],A[1]),b=key(B[0],B[1]);pc[a]=(pc[a]||0)+1;pc[b]=(pc[b]||0)+1}
+    for(const a of A)for(const b of B){const k=key(a,b);oc[k]=(oc[k]||0)+1}
+    if(useT){const k=g.type==='XD'?'x':(g.type==='WD'||g.type==='MD')?'s':'';if(k){for(const id of A)pat[id][k]++;for(const id of B)pat[id][k]++}}
+    if(mode==='balance'||mode==='level'||mode==='mix'||mode==='pp'||mode==='nn'){let sa=0,sb=0;for(const id of A)sa+=nv(id);for(const id of B)sb+=nv(id);const d=Math.abs(sa-sb);
+      if(mode==='balance'||mode==='level')bal+=d*d;
+      if(mode!=='balance'){const q=A.concat(B),vets=q.filter(id=>P[id].vet).length;
+        if(mode==='pp')vp+=(K-vets)*400;if(mode==='nn')vp+=vets*400;if(mode==='mix'&&K===4){vp+=Math.abs(vets-2)*400;if(P[A[0]].vet===P[A[1]].vet||P[B[0]].vet===P[B[1]].vet)vp+=300}
+        if(mode==='level'){const n=q.map(nv);vp+=(Math.max(...n)-Math.min(...n))*25}}}}
+  const v=Object.values(plays),mean=v.reduce((a,b)=>a+b,0)/v.length,vr=v.reduce((a,b)=>a+(b-mean)**2,0)/v.length,spread=Math.max(...v)-Math.min(...v);
+  let pRep=0,oRep=0,oPairs=0,o3=0;for(const k in pc)pRep+=Math.max(0,pc[k]-1);for(const k in oc){const o=oc[k];if(o>1){oRep+=o-1;oPairs++}if(o>2)o3+=o-2}
+  let dbl=0;for(let r=1;r<rounds.length;r++){const a=new Set(),b=new Set();rounds[r].games.forEach(g=>g.A.concat(g.B).forEach(id=>a.add(id)));rounds[r-1].games.forEach(g=>g.A.concat(g.B).forEach(id=>b.add(id)));for(const p of ps)if(!a.has(p.id)&&!b.has(p.id))dbl++}
+  let xs=0,ti=0;if(useT){const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;
+    for(const g of ['F','M'])for(const k of ['x','s']){const w=ps.filter(p=>p.g===g).map(p=>pat[p.id][k]);if(w.length){const d=Math.max(...w)-Math.min(...w);if(d>1)ti+=(d-1)**2}}
+    ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2){const d=Math.abs(o.x-o.s)-((o.x+o.s)%2);if(d>0)xs+=d}})}
+  return {c:spread*1e6+vr*2e5+o3*40000+xs*20000+ti*8000+pRep*20000+bal*300+vp+oPairs*500+oRep*300+dbl*800,pRep,oRep,o3,dbl,spread,plays,xs,ti,oPairs,bal}
+}
+let TEMP0=3000;
+function polish(t,ps,ms){
+  if(S.format!=='rot'&&S.format!=='single')return t;
+  const P=Object.fromEntries(ps.map(p=>[p.id,p])),mode=S.mode,useT=S.plan.some(g=>g.type==='AUTO'||g.type==='SD');
+  const R0=t.rounds.map(r=>({...r,games:r.games.map(g=>({...g,A:g.A.slice(),B:g.B.slice()}))}));
+  let cur=scoreR(R0,ps,P,mode,useT).c;const t0=performance.now(),end=t0+ms;let it=0,temp=0,bestC=cur;
+  const snap=()=>({g:R0.map(r=>r.games.map(g=>[g.A.slice(),g.B.slice()])),rest:slots.map(s=>s.rest.slice())});let bestS=null;
+  // 담금질: 처음엔 조금 나빠지는 맞바꾸기도 받아 들여 막다른 곳을 빠져나가고, 갈수록 좋아지는 것만 받는다
+  const acc=c=>c<=cur||Math.random()<Math.exp((cur-c)/temp);
+  const slots=R0.map(r=>{const on=new Set(),out=[];r.games.forEach(g=>{['A','B'].forEach(sd=>g[sd].forEach((id,i)=>{on.add(id);out.push([g,sd,i])}))});return {out,rest:ps.filter(p=>!on.has(p.id)).map(p=>p.id)}});
+  bestS=snap();
+  while(true){const now=performance.now();if(now>=end)break;temp=TEMP0*Math.pow(1-(now-t0)/ms,3)+1e-9;for(let z=0;z<40;z++){it++;
+    const ri=Math.floor(Math.random()*R0.length),sl=slots[ri],o=sl.out;if(!o.length)continue;
+    const x=o[Math.floor(Math.random()*o.length)],idA=x[0][x[1]][x[2]],g0=P[idA].g||'';
+    const useRest=sl.rest.length&&Math.random()<sl.rest.length/(sl.rest.length+o.length);
+    if(useRest){const j=Math.floor(Math.random()*sl.rest.length),idB=sl.rest[j];if((P[idB].g||'')!==g0)continue;
+      x[0][x[1]][x[2]]=idB;sl.rest[j]=idA;const c=scoreR(R0,ps,P,mode,useT).c;if(acc(c)){cur=c;if(c<bestC){bestC=c;bestS=snap()}}else{x[0][x[1]][x[2]]=idA;sl.rest[j]=idB}}
+    else{const y=o[Math.floor(Math.random()*o.length)];if(y[0]===x[0]&&y[1]===x[1])continue;const idB=y[0][y[1]][y[2]];if((P[idB].g||'')!==g0)continue;
+      x[0][x[1]][x[2]]=idB;y[0][y[1]][y[2]]=idA;const c=scoreR(R0,ps,P,mode,useT).c;if(acc(c)){cur=c;if(c<bestC){bestC=c;bestS=snap()}}else{x[0][x[1]][x[2]]=idA;y[0][y[1]][y[2]]=idB}}}}
+  R0.forEach((r,i)=>r.games.forEach((g,j)=>{g.A=bestS.g[i][j][0];g.B=bestS.g[i][j][1]}));slots.forEach((s,i)=>s.rest=bestS.rest[i]);
+  R0.forEach((r,i)=>r.rest=slots[i].rest.slice());
+  const f=scoreR(R0,ps,P,mode,useT),rests={};ps.forEach(p=>rests[p.id]=0);R0.forEach(r=>r.rest.forEach(id=>rests[id]++));const v=Object.values(f.plays);
+  return {...t,rounds:R0,plays:f.plays,rests,fair:{spread:f.spread,pRep:f.pRep,oRep:f.oRep,dblRest:f.dbl,min:Math.min(...v),max:Math.max(...v)},pc:f.c,it}
+}
 function generate(){
   if(!sumG()){toast('게임 수를 하나 이상 넣어 주세요');return null}
   S.players.forEach((p,i)=>{if(!p.name)p.name='참가자 '+(i+1)});
   const ps=S.players.filter(p=>p.on),mn=S.plan.some(g=>!isS(g.type))?4:2;if(ps.length<mn){toast(`참석자가 ${mn}명 이상이어야 해요`);return null}
-  const t0=timing();let best=null;for(let i=0;i<160;i++){const t=trial(ps);if(!best||t.cost<best.cost)best=t}
+  const t0=timing();
+  // 1) 여러 번 새로 짜 보고(시간 한도 안에서) 좋은 것 몇 개를 남긴 뒤 2) 사람 맞바꾸기로 다듬어 가장 좋은 걸 고른다
+  const T0=performance.now(),pool=[];let n=0;while(n<12||(n<160&&performance.now()-T0<350)){pool.push(trial(ps));n++}
+  pool.sort((a,b)=>a.cost-b.cost);let best=null;const top=pool.slice(0,4);for(const t of top){const q=polish(t,ps,160);if(!best||(q.pc??q.cost)<(best.pc??best.cost))best=q}
   best.cfg=structuredClone({src:S.src||'',sport:S.sport,partner:S.partner,score:S.score,warm:S.warm,clean:S.clean,format:S.format,nTeams:S.nTeams,teamMode:S.teamMode,rank:S.rank,ranked:S.ranked,mode:S.mode,scale:S.scale,games:S.games,counts:S.counts,plan:S.plan,per:S.per,courts:S.courts,courtNames:S.courtNames,title:S.title,date:S.date,start:S.start,end:S.end,loc:S.loc,players:S.players});
   best.ps=Object.fromEntries(ps.map(p=>[p.id,{...p}]));best.meta={eng:2,src:S.src||'',sport:S.sport,partner:S.partner,score:S.score,warm:t0.warm,clean:t0.clean,ranked:S.ranked,format:S.format,teamMode:S.teamMode,nTeams:S.nTeams,rank:S.rank,title:S.title.trim()||autoTitle(),date:S.date,start:S.start,end:S.end,loc:S.loc,courts:S.courts,courtNames:S.courtNames.slice(),scale:S.scale,slot:t0.slot};
   const u=ps.filter(p=>!p.g).length;best.note=u?`성별 미정 ${u}명은 성별 무관 게임에만 넣었어요.`:'';
@@ -1897,7 +1947,7 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
 }catch(e){console.error(e)}})();
 renderSettings();renderFmt();renderScale();renderResult();renderStep();renderHome();showTab();
 // 테스트용 (?emu=1 일 때만): 대진 짜는 함수를 바깥에서 부를 수 있게
-if(/[?&]emu=1/.test(location.search))window.__T={avBody,get S(){return S},get R(){return R},get FIX(){return FIX},mk,sumG,buildPlan,generate,renderReadout};
+if(/[?&]emu=1/.test(location.search))window.__T={avBody,get S(){return S},get R(){return R},get FIX(){return FIX},mk,sumG,buildPlan,generate,renderReadout,trial,polish,scoreR,setTemp:v=>TEMP0=v};
 }
 </script>
 </body>
