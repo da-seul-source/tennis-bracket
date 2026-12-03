@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>테니스 대진</title>
+<meta http-equiv="Cache-Control" content="no-cache">
+<script>
+// 새 버전 확인: 배포할 때 BUILD 값과 version.txt 를 같은 커밋으로 채운다.
+// 폰 브라우저가 예전 화면을 붙잡고 있으면 한 번만 새로 불러온다.
+(function(){var BUILD='__BUILD__';if(BUILD.indexOf('__')===0)return;
+  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
+    if(!v||v===BUILD)return;var u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);location.replace(u.toString())}).catch(function(){})})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
