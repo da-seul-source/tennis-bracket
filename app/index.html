@@ -27,7 +27,7 @@ html{scroll-padding-top:110px;touch-action:manipulation;-webkit-text-size-adjust
 *{touch-action:manipulation}
 /* 글자 크기 단계: 화면 제목 h · 섹션 제목 xl · 카드 제목 l · 본문 b · 보조 m · 설명 s · 라벨 xs */
 :root{--fs-h:22px;--fs-xl:18px;--fs-l:16px;--fs-b:14px;--fs-m:13px;--fs-s:12px;--fs-xs:11px}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Montserrat","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:14px/1.5 "Montserrat","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:"Montserrat","Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:0}
 .mut{color:var(--mut)}.s{font-size:var(--fs-m)}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:44px}
@@ -435,7 +435,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .tb th{font-weight:500}.tb td{font-weight:400}
 .icob{width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--p800);flex:none;margin-right:-6px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;background:var(--card);border-radius:14px;padding:14px}
-.kv div{min-width:0}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
+.kv div{min-width:0}.kv div.w{grid-column:1/-1}#modeC .fopt{text-align:left;justify-items:start;min-height:0;padding:12px 14px}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
 .fair2{margin:6px 2px 0;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
 #rDock .ghost{color:var(--p800)}
 .fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;width:56px;height:56px;padding:0;border-radius:50%;border:0;background:var(--p600);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--p600) 45%,transparent),0 2px 4px #0000001a;display:grid;place-items:center}
@@ -588,7 +588,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
       </div>
       <div class="tmrow" style="margin-top:12px"><label class="f">몸풀기 (분)<input type="number" id="iWarm" min="0" max="90" inputmode="numeric"></label><label class="f">뒷정리 (분)<input type="number" id="iClean" min="0" max="60" inputmode="numeric"></label></div>
       <p class="lbl2" id="modeL">편 짜는 방식</p>
-      <div class="cards c3" id="modeC">
+      <div class="cards" id="modeC">
         <button class="fopt" data-v="balance"><b>양 편 실력 맞추기</b><span>한 게임 안에서 양 편 실력 합을 비슷하게</span></button>
         <button class="fopt" data-v="level"><b>실력대별로 모으기</b><span>실력 비슷한 사람끼리 한 게임에</span></button>
         <button class="fopt" data-v="random"><b>랜덤</b><span>실력은 안 보고 게임 수만 고르게</span></button>
@@ -839,12 +839,12 @@ function buildPlan(){
 const typeOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):k!=='PAIR'&&(S.sport==='mixed'||!isS(k));
 function renderPlan(){
   $('#glist').style.setProperty('--gc',S.format==='team'?3:2);$('#pgbox').classList.toggle('on',!!S.per);
-  $('#perSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===!!S.per));$('#perD').textContent=S.per?'아래에서 게임마다 종류(혼복·여복·남복·자유)와 짜는 방식을 정해요. 안 바꾼 칸은 자동이에요.':'여복·혼복·남복은 라운드마다 코트에 나오는 사람을 보고 앱이 정해요.';
-  document.querySelectorAll('#modeC .fopt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
+  $('#perSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===!!S.per));$('#perD').textContent=S.per?'아래에서 게임마다 종류(혼복·여복·남복·자유)와 짜는 방식을 정해요. 처음엔 모두 자동·양편 맞춤이에요.':'여복·혼복·남복은 라운드마다 코트에 나오는 사람을 보고 앱이 정해요.';
+  $('#modeC').hidden=$('#modeL').hidden=!!S.per;document.querySelectorAll('#modeC .fopt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
   $('#glist').innerHTML=S.plan.map((g,i)=>`<div class="gl" data-i="${i}"><b>${i+1}</b>
     <select data-t="type" aria-label="${i+1}게임 종류">${['AUTO','XD','WD','MD','ANY','S','SW','SM','PAIR'].map(k=>[k,TYPES[k]]).filter(([k])=>typeOk(k)||g.type===k).map(([k,v])=>`<option value="${k}"${g.type===k?' selected':''}>${v}</option>`).join('')}</select>
     ${S.format==='team'?`<select data-t="tm" aria-label="${i+1}게임 팀 대진"><option value=""${!g.tm?' selected':''}>${S.teamMode==='vs'?'팀 대 팀':'섞어서'}</option><option value="vs"${g.tm==='vs'?' selected':''}>팀 대 팀</option><option value="mix"${g.tm==='mix'?' selected':''}>섞어서</option></select>`:''}
-    <select data-t="mode" aria-label="${i+1}게임 대진 방식"><option value="">기본(${MS[S.mode]})</option>${Object.entries(MS).filter(([k])=>k!==S.mode).map(([k,v])=>`<option value="${k}"${g.mode===k?' selected':''}>${v}</option>`).join('')}</select></div>`).join('');
+    <select data-t="mode" aria-label="${i+1}게임 대진 방식">${Object.entries(MS).map(([k,v])=>`<option value="${k}"${(g.mode||S.mode)===k?' selected':''}>${v}</option>`).join('')}</select></div>`).join('');
 }
 $('#perSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.per=b.dataset.v==='1';save();renderPlan();renderReadout()});
 $('#modeC').addEventListener('click',e=>{const b=e.target.closest('.fopt');if(!b)return;const i=$('#iMode');i.value=b.dataset.v;i.dispatchEvent(new Event('input'));renderPlan()});
@@ -1043,7 +1043,7 @@ function trial(ps){
       const av=ps.filter(p=>!used.has(p.id));if(av.length<K)break;
       const F=av.filter(p=>p.g==='F'),M=av.filter(p=>p.g==='M');
       rem.splice(rem.indexOf(idx),1);gn++;
-      let type=g.type;const mode=g.mode||S.mode;let tvs=tmOf(g);
+      let type=g.type;const mode=(S.per&&g.mode)||S.mode;let tvs=tmOf(g);
       if(!feas(type,F.length,M.length,av,tvs)){if(tvs&&feas(type,F.length,M.length,av,false)){tvs=false;warns.push([gn,'팀 인원이 모자라 팀을 섞었어요'])}else{warns.push([gn,`${tl(type,fmt)} 인원이 모자라 자유로 바꿨어요`]);type=sg?'S':'ANY';if(tvs&&!feas('ANY',F.length,M.length,av,true)){tvs=false}}}
       // 동성: 이번 라운드 남은 게임까지 만들 수 있는 쪽으로 여복/남복을 고른다. 둘 다 되면 덜 뛴 성별 쪽
       if(type==='SD'){const rest=order.slice(c+1).map(i=>S.plan[i].type),U=av.length-F.length-M.length,opts=[];
@@ -1227,7 +1227,7 @@ function renderResult(){
   $('#bRedo').hidden=!isAdm();
   const m=R.meta,P=R.ps;
   const fr=R.fair,nop=m.format==='pair'||m.format==='single';
-  $('#sum').innerHTML=`<dl class="kv"><div><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>코트</dt><dd>${esc(m.courtNames.map(cl).join(', '))}</dd></div><div><dt>인원</dt><dd>${Object.keys(P).length}명 · 1인당 ${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
+  $('#sum').innerHTML=`<dl class="kv"><div class="w"><dt>방식</dt><dd>${esc(fmtLabel(m))}</dd></div><div><dt>코트</dt><dd>${esc(m.courtNames.map(cl).join(', '))}</dd></div><div><dt>인원</dt><dd>${Object.keys(P).length}명 · 1인당 ${fr.min===fr.max?fr.min:fr.min+'~'+fr.max}게임</dd></div><div><dt>게임당</dt><dd>${m.slot}분</dd></div></dl>
     ${R.role==='guest'?'<p class="gnote">공개 보기 링크로 보고 있어요. 점수는 멤버만 넣을 수 있어요.</p>':''}
     <details class="fair2"><summary>골고루 짜였는지 보기</summary><p>연속으로 두 번 쉬는 경우 ${fr.dblRest}번${nop?'':` · 같은 파트너를 또 만난 경우 ${fr.pRep}번`} · 같은 상대를 또 만난 경우 ${fr.oRep}번</p>${typeTable()}</details>`;
   const CP=comp(R);$('#teamsBox').innerHTML=CP.length?`<div class="tbox">${CP.map(c=>`<div class="tl"><b>${c.k?`<i class="tmk ${c.k}">${c.label[0]}</i>`:esc(c.label)}</b>${c.ids.map(id=>`<span class="tp">${av(P[id],20)}${esc(P[id].name)}</span>`).join('')}</div>`).join('')}</div>`:'';
