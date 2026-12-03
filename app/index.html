@@ -143,7 +143,7 @@ button.kakao{background:#fee500;border-color:#fee500;color:#191600}
 .pl .meta select{height:28px;padding:0 4px;font-size:var(--fs-s);border-radius:7px;width:auto;background:var(--card);border-color:var(--line)}
 .x{border:0;background:transparent;height:36px;width:28px;padding:0;color:var(--mut);font-size:var(--fs-xl);font-weight:500}
 .avb{border:0;background:transparent;padding:0;height:40px;width:40px}
-.av{display:block;flex:none}.avf{display:block;flex:none;border-radius:50%;overflow:hidden;clip-path:circle(50%);background:var(--p100,#e6ebff);box-shadow:inset 0 0 0 1px var(--line)}@media(max-width:340px){.ct .avf{width:20px;height:20px}.ct .tm .p{gap:3px}}
+.av{display:block;flex:none}.avf{display:block;flex:none;border-radius:50%;overflow:hidden;clip-path:circle(50%);background:var(--p100,#e6ebff);box-shadow:inset 0 0 0 1px var(--line)}@media(max-width:340px){.ct .avf{width:16px;height:16px}.ct .tm .p{gap:5px}}
 .pgbox{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--court) 7%,var(--card));border:1px solid color-mix(in srgb,var(--court) 25%,var(--line))}
 #glist{display:none}.pgbox.on #glist{display:grid}.pgbox:not(.on){display:none}#perD{margin:8px 2px 0;font-size:var(--fs-s);color:var(--mut)}
 .rankrow{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -370,8 +370,8 @@ button.go:active{transform:none;box-shadow:none;opacity:.85}
 .gen p{color:color-mix(in srgb,var(--card) 70%,transparent)}
 .gen .pg i{background:var(--card)}
 /* 한 편의 두 사람은 항상 위아래로: 좁은 폰에서도 줄이 쪼개지지 않게 */
-.ct .tm{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}.ct .tm.b{align-items:flex-end}
-.ct .tm .p{min-height:26px;font-size:var(--fs-b);gap:4px;max-width:100%;min-width:0}.ct .tm .p>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ct .tm .p .gx{flex:none}
+.ct .tm{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}.ct .tm.b{align-items:flex-end}
+.ct .tm .p{min-height:22px;font-size:var(--fs-b);gap:7px;max-width:100%;min-width:0}.ct .tm .p>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ct .tm .p .gx{flex:none}
 .ct.vs .tmk{display:none}
 .ct .tm.b .p{flex-direction:row}
 .ct .tmk{margin-left:2px}
@@ -1282,7 +1282,7 @@ function typeTable(){if(!R||R.meta.sport==='single'||R.meta.format==='pair')retu
   const hasF=Object.values(t).some(o=>o.f),hasS=Object.values(t).some(o=>o.S);
   return `<table class="ttab"><thead><tr><th></th><th>게임</th><th>혼복</th><th>여복·남복</th>${hasF?'<th>자유</th>':''}${hasS?'<th>단식</th>':''}</tr></thead><tbody>${Object.keys(P).sort((a,b)=>(P[a].g||'').localeCompare(P[b].g||'')||P[a].name.localeCompare(P[b].name)).map(id=>{const o=t[id];return `<tr><td>${esc(P[id].name)}</td><td>${o.g}</td><td>${o.x}</td><td>${o.s}</td>${hasF?`<td>${o.f}</td>`:''}${hasS?`<td>${o.S}</td>`:''}</tr>`}).join('')}</tbody></table>`}
 const gxc=g=>g==='F'?'<i class="gx gF" aria-label="여">여</i>':g==='M'?'<i class="gx gM" aria-label="남">남</i>':'';
-const ppl=(id,sz=24)=>{const P=R.ps;return `<div class="p">${avF(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
+const ppl=(id,sz=18)=>{const P=R.ps;return `<div class="p">${avF(P[id],sz)}<span>${esc(P[id].name)}</span>${gxc(P[id].g)}${R.meta.format==='team'?`<i class="tmk T${P[id].team}">${TN[P[id].team][0]}</i>`:''}</div>`};
 function matchCard(g,ri){
   const m=R.meta,done=g.sa!==''&&g.sb!=='',wa=done&&+g.sa>+g.sb,wb=done&&+g.sb>+g.sa;
   return `<button class="ct${done?' done':''}${m.format==='team'&&(g.tm||m.teamMode)==='vs'?' vs':''}" data-r="${ri}" data-g="${g.n}" aria-label="${g.n}게임 점수 입력" style="display:block;width:100%;height:auto;text-align:left;font-weight:inherit;padding:10px">
