@@ -1006,7 +1006,7 @@ function combos(a,k,start=0,cur=[],out=[]){if(cur.length===k){out.push(cur.slice
    5. 마음에 안 들면 다시 섞기 */
 function trial(ps){
   const plays={},rests={},pc={},oc={},played=new Set(),warns=[];ps.forEach(p=>{plays[p.id]=0;rests[p.id]=0});
-  let pen=0,gn=0,bal=0;let freeN=0;const pat={};ps.forEach(p=>pat[p.id]={x:0,s:0,f:0});const patMin=(g,k)=>Math.min(...ps.filter(p=>(p.g||'U')===g).map(p=>pat[p.id][k]));const rounds=[],t=timing(),start=toMin(S.start)+t.warm,fmt=S.format,tmOf=g=>fmt==='team'&&(g.tm||S.teamMode)==='vs';
+  let pen=0,gn=0,bal=0;let freeN=0;const pat={};const eligXS={};{const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF;eligXS[p.id]=mine>=4&&oth>=2})}ps.forEach(p=>pat[p.id]={x:0,s:0,f:0});const patMin=(g,k)=>Math.min(...ps.filter(p=>(p.g||'U')===g).map(p=>pat[p.id][k]));const rounds=[],t=timing(),start=toMin(S.start)+t.warm,fmt=S.format,tmOf=g=>fmt==='team'&&(g.tm||S.teamMode)==='vs';
   const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
   const rem=S.plan.map((g,i)=>i);
   const need=(type,f,m)=>type==='SW'?f>=1:type==='SM'?m>=1:type==='S'?f+m>=1:type==='WD'?f>=2:type==='MD'?m>=2:type==='SD'?f>=2||m>=2:type==='XD'?f>=1&&m>=1:f+m>=2;
@@ -1097,7 +1097,7 @@ function trial(ps){
             pt=a==='FM'&&b==='FM'?'XD':a==='FF'&&b==='FF'?'WD':a==='MM'&&b==='MM'?'MD':'ANY';
             const k=pt==='XD'?'x':pt==='ANY'?'f':'s';x+=pt==='ANY'?((a==='FF'&&b==='MM')||(a==='MM'&&b==='FF')?9000:6000):0;
             // 같은 성별끼리 비교해서, 이 종류를 남보다 이미 많이 친 사람이면 벌점 (누구는 혼복만, 누구는 동성만 치지 않게)
-            for(const p of [...A,...B]){const g=p.g||'U',d=pat[p.id][k]-patMin(g,k);if(d>=1)x+=d*400;if(k!=='f'){const o=pat[p.id][k==='x'?'s':'x'];if(pat[p.id][k]>=o)x+=(pat[p.id][k]-o+1)*70}}}
+            for(const p of [...A,...B]){const g=p.g||'U',d=pat[p.id][k]-patMin(g,k);if(d>=1&&(k==="f"||!eligXS[p.id]))x+=d*400;if(k!=='f'&&eligXS[p.id]){const o=pat[p.id][k==='x'?'s':'x'];if(pat[p.id][k]>=o)x+=(pat[p.id][k]-o+1)*300}}}
           // 성별 무관: 성별은 안 따지지만, 실력이 비슷하면 남남 대 여여보다 섞인 편을 조금 더 고른다
           if(type==='ANY'&&K===4){const gs=X=>X.map(p=>p.g).sort().join('');const ga=gs(A),gb=gs(B);if((ga==='MM'&&gb==='FF')||(ga==='FF'&&gb==='MM'))x+=45}
           // 원칙 4: 같은 파트너·같은 상대 반복 벌점 (반복 횟수 제곱)
@@ -1135,7 +1135,9 @@ function trial(ps){
   let tImb=0;for(const g of ['F','M'])for(const k of ['x','s']){const v=ps.filter(p=>p.g===g).map(p=>pat[p.id][k]);if(v.length){const d=Math.max(...v)-Math.min(...v);if(d>1)tImb+=(d-1)**2}}
   // 둘 다 칠 수 있는 사람이 한 종류만 쳤으면 벌점 (혼복·동성 섞어 치기)
   {const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2&&o.x+o.s>=2&&(!o.x||!o.s))tImb+=.25})}
-  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+freeN*12000+tImb*1800+pen*.05};
+  // 사람마다 혼복과 여복·남복 횟수를 반반에 가깝게 (둘 다 가능한 사람만, 홀수 게임이면 1 차이까지는 괜찮다)
+  let xsImb=0;{const nF=ps.filter(p=>p.g==='F').length,nM=ps.filter(p=>p.g==='M').length;ps.forEach(p=>{const mine=p.g==='F'?nF:p.g==='M'?nM:0,oth=p.g==='F'?nM:nF,o=pat[p.id];if(mine>=4&&oth>=2){const d=Math.abs(o.x-o.s)-((o.x+o.s)%2);if(d>0)xsImb+=d}})}
+  return {rounds,plays,rests,warns:[...new Map(warns.map(w=>[w[0]+w[1],w])).values()],fair:{spread:spreadP,pRep,oRep,dblRest,min:Math.min(...v),max:Math.max(...v)},cost:vr*20000+spreadP*15000+dblRest*800+pRep*600+oRep*150+bal*300+freeN*12000+tImb*1800+xsImb*4000+pen*.05};
 }
 function generate(){
   if(!sumG()){toast('게임 수를 하나 이상 넣어 주세요');return null}
