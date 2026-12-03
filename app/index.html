@@ -440,6 +440,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--p200)}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0;background:var(--card);border-radius:14px;padding:14px}
 .kv div{min-width:0}.kv div.w{grid-column:1/-1}#modeC .fopt{text-align:left;justify-items:start;min-height:0;padding:12px 14px}.kv dt{font-size:var(--fs-s);color:var(--mut)}.kv dd{margin:2px 0 0;font-size:var(--fs-b);color:var(--ink)}
 .oldn{margin:10px 2px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:var(--fs-m);color:var(--ink)}
+.mepick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:50vh;overflow:auto}.mepick button{display:flex;align-items:center;gap:8px;justify-content:flex-start;height:auto;min-height:44px;padding:8px 10px;font-weight:500}.mepick small{margin-left:auto;color:var(--mut);font-size:var(--fs-xs)}
 .sech{font-size:var(--fs-l);font-weight:700;color:var(--ink);margin:18px 2px 8px}#sum .sech:first-child{margin-top:4px}.fair2 summary{list-style:none}.fair2 summary::-webkit-details-marker{display:none}.fair2 summary{justify-content:space-between}.fair2 summary::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 8px}.fair2[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .fair2{margin:0 2px 4px;background:var(--card);border-radius:12px;padding:2px 12px;font-size:var(--fs-m);color:var(--mut)}.fair2 summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.fair2 p{margin:0 0 4px}
 #rDock .ghost{color:var(--p800)}
@@ -1662,9 +1663,15 @@ function joinDialog(pre){
     $('#jInfo').innerHTML=`<div class="kv" style="background:var(--soft)"><div><dt>대진</dt><dd>${esc(iv.title||'테니스')}</dd></div><div><dt>날짜</dt><dd>${esc(wd(iv.date))}</dd></div><div style="grid-column:1/-1"><dt>${m?'이미 멤버예요':'초대받은 역할'}</dt><dd>${m?ROLE[m.role]+'(으)로 들어가요':ROLE[iv.role]+'로 초대됐어요'}</dd></div></div>`;
     $('#jGo').textContent=m?'들어가기':'참여하기';
     $('#jGo').onclick=async()=>{try{if(!m)await FS.setDoc(D(`brackets/${iv.bracketId}/members/${ME}`),{uid:ME,role:iv.role,displayName:myName(),photoURL:USER.photoURL||null,joinedAt:TS(),coAt:iv.role==='co'?TS():null,playerId:null,viaCode:code});closeModal();
-      if(await openCloud(iv.bracketId)){location.hash='bracket';showTab();loadHome();toast(m?'대진으로 들어왔어요':'참여했어요. 선수 명단에 내 이름이 있으면 멤버에서 "이게 나예요"를 골라 주세요')}}catch(e){$('#jInfo').innerHTML='<p class="warn">참여하지 못했어요. 초대가 멈췄거나 기간이 지났을 수 있어요.</p>'}}};
+      if(await openCloud(iv.bracketId)){location.hash='bracket';showTab();loadHome();if(m)toast('대진으로 들어왔어요');else if(iv.role!=='viewer'&&!R.pid)pickMe();else toast('참여했어요')}}catch(e){$('#jInfo').innerHTML='<p class="warn">참여하지 못했어요. 초대가 멈췄거나 기간이 지났을 수 있어요.</p>'}}};
   $('#jGo').onclick=check;if(pre)check()}
 let PENDING_JOIN=null;
+/* 처음 참여할 때 한 번: 선수 명단에서 나 고르기. 나중엔 멤버 창에서 바꾼다 */
+async function pickMe(){const did=R.did,P=R.ps;const ms=await loadNames(did),linked=Object.fromEntries(ms.filter(x=>x.playerId&&x.id!==ME).map(x=>[x.playerId,1]));
+  const ps=Object.values(P).sort((a,b)=>a.name.localeCompare(b.name));
+  modal(`<h3>참여했어요. 명단에서 나를 골라 주세요</h3><p class="mut s">내 경기가 표시되고 점수를 넣기 쉬워져요. 나중에 멤버 창에서 바꿀 수 있어요.</p><div class="mepick">${ps.map(p=>`<button data-me="${esc(p.id)}"${linked[p.id]?' disabled':''}>${av(p,22)}<span>${esc(p.name)}</span>${linked[p.id]?'<small>연결됨</small>':''}</button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="mClose">명단에 없어요</button></div>`);
+  $('#mClose').onclick=closeModal;
+  $('#mdBox').querySelectorAll('[data-me]').forEach(b=>b.onclick=async()=>{const v=b.dataset.me;try{const w=FS.writeBatch(DB);w.update(D(`brackets/${did}/players/${v}`),{linkedUid:ME});w.update(D(`brackets/${did}/members/${ME}`),{playerId:v});await w.commit();R.pid=v;closeModal();renderResult();toast(`${P[v].name}(으)로 연결했어요`)}catch(e){console.error(e);toast('연결하지 못했어요. 멤버 창에서 다시 골라 주세요')}})}
 
 /* 멤버 · 초대 */
 const invLink=(role,c)=>role==='public'?`${APP_URL}?view=${R.did}.${c}`:`${APP_URL}?join=${c}`;
@@ -1692,7 +1699,7 @@ async function membersSheet(){
   const pubRow=()=>`<div class="inv"><div><b>공개 보기 링크</b><small>${L.public.enabled?'켜짐 · 로그인 없이 일정·결과를 봐요':'꺼짐'}</small></div>${L.public.enabled?`<button class="sm" data-inv="public">링크 복사</button>`:''}${adm?`<button class="sm${L.public.enabled?' ghost':''}" data-pub="${L.public.enabled?0:1}">${L.public.enabled?'끄기':'켜기'}</button>${L.public.enabled?'<button class="sm ghost" data-re="public">재발급</button>':''}`:''}</div>`;
   modal(`<h3>멤버 ${ms.length}명</h3>
     <button class="pri" id="invOpen" style="width:100%;margin-bottom:6px">친구 초대하기</button>
-    ${L&&adm?`<p class="lbl">초대 링크 관리 (운영진)</p>${L.co?invRow('co'):''}${invRow('player')}${invRow('viewer')}${pubRow()}<p class="mut s" style="margin:6px 0 0">재발급하면 이전 링크는 바로 못 써요. 이미 들어온 멤버는 그대로예요.</p>`:''}
+    ${L&&adm?`<p class="lbl">초대 링크 관리 (운영진)</p>${L.co?invRow('co'):host?'<div class="inv"><div><b>운영자 초대</b><small>서버 규칙을 한 번 업데이트해야 켜져요</small></div></div>':''}${invRow('player')}${invRow('viewer')}${pubRow()}<p class="mut s" style="margin:6px 0 0">재발급하면 이전 링크는 바로 못 써요. 이미 들어온 멤버는 그대로예요.</p>`:''}
     <p class="lbl">멤버</p><div class="mlist">${ms.map(row).join('')}</div>
     <details class="more" style="margin-top:8px"><summary>역할마다 할 수 있는 것</summary><ul class="rolel"><li><b>주최자</b>대진을 만든 사람. 다시 짜기·삭제, 역할 바꾸기, 주최자 넘기기</li><li><b>운영자</b>주최자를 돕는 사람. 다시 짜기, 초대 링크 관리, 참가자↔관전자 바꾸기, 끝난 경기 점수 수정</li><li><b>참가자</b>점수를 넣고 고쳐요</li><li><b>관전자</b>일정과 결과를 봐요. 친구 초대는 할 수 있어요</li></ul></details>
     ${R.role!=='viewer'?`<p class="lbl">이게 나예요</p><select id="pidSel"><option value="">선수 명단에서 내 이름 고르기</option>${Object.values(P).map(p=>`<option value="${esc(p.id)}"${R.pid===p.id?' selected':''}${linked[p.id]&&linked[p.id]!==ME?' disabled':''}>${esc(p.name)}${linked[p.id]&&linked[p.id]!==ME?' (연결됨)':''}</option>`).join('')}</select>`:''}
