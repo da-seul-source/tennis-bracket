@@ -1179,6 +1179,16 @@ $('#joinBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return
 $('#newBtn').addEventListener('click',()=>{if(!CLOUD||GUEST){needLogin();return}S.step=0;S.editing=null;
   if(S.players.length&&!S.sample)S.lastPlayers=structuredClone(S.players);S.players=[];S.sample=false;S.autoG=true;S.title='';S.loc='';S.courts=1;S.courtNames=['1'];S.counts={WD:0,XD:0,MD:0,SD:0,ANY:0,AUTO:0,PAIR:0,SW:0,SM:0,S:0};S.plan=[];S.per=false;
   {const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/30)*30,hm=x=>pad(Math.floor(x/60)%24)+':'+pad(x%60);if(m>=1440)n.setDate(n.getDate()+1);S.date=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());S.start=hm(m%1440);S.end=hm((m+120)%1440)}/* 지금 기준: 시작은 30분 단위로 올림, 2시간 */S.courtNames=Array.from({length:S.courts},(_,i)=>String(i+1));renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup'});
+function applyPrefill(pre){
+  $('#newBtn').click();if(!CLOUD)return;
+  const okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||''),okT=v=>/^\d{2}:\d{2}$/.test(v||'');
+  if(pre.title)S.title=String(pre.title).slice(0,40);if(pre.loc)S.loc=String(pre.loc).slice(0,40);
+  if(okD(pre.date))S.date=pre.date;if(okT(pre.start))S.start=pre.start;if(okT(pre.end))S.end=pre.end;
+  const n=Math.min(10,Math.max(1,parseInt(pre.courts)||1));S.courts=n;S.courtNames=Array.from({length:n},(_,i)=>String(i+1));
+  if(pre.cn){const cn=String(pre.cn).split(',').map(x=>x.trim().slice(0,12)).filter(Boolean);if(cn.length===n)S.courtNames=cn}
+  if(pre.p){const sk=S.scale==='ntrp'?2.5:S.scale==='tier'?2:5;String(pre.p).split('|').slice(0,40).forEach(x=>{const [nm,g]=x.split('~');addPlayer(nm||'',g==='F'||g==='M'?g:'',sk)})}
+  renderSettings();renderPlayers();autoGames();save();renderStep();location.hash='setup';
+}
 $('#bEdit').addEventListener('click',()=>{if(R.cfg)Object.assign(S,mig(structuredClone(R.cfg)));S.editing=R.id;S.sample=false;S.step=0;save();renderSettings();renderFmt();renderScale();renderStep();location.hash='setup'});
 const regen=()=>{if(!R||!R.cfg)return generate();const keep=S;const c=structuredClone(R.cfg);if(c.warm==null){c.warm=0;c.clean=0}mig(c);S={...S,...c};try{return generate()}finally{S=keep}};
 const done=async r=>{const keepCloud=R&&R.did&&(r.again||S.editing===R.id);
@@ -1717,12 +1727,18 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
 (async()=>{try{
   const q=new URLSearchParams(location.search),join=q.get('join'),view=q.get('view'),EMU=q.get('emu');
   // 카카오톡 안의 브라우저는 구글 로그인을 막는다. 초대 링크는 바깥 브라우저로 연다.
-  if(join&&/KAKAOTALK/i.test(navigator.userAgent)&&!EMU){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
+  if((join||q.get('new')==='1')&&/KAKAOTALK/i.test(navigator.userAgent)&&!EMU){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
   const [A,Au,F]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-auth.js'),import(FBU+'firebase-firestore.js')]);
   FS=F;AU=Au;const app=A.initializeApp(FB_CONFIG);AUTH=Au.getAuth(app);DB=F.getFirestore(app);
   if(EMU){F.connectFirestoreEmulator(DB,'127.0.0.1',8080);Au.connectAuthEmulator(AUTH,'http://127.0.0.1:9099',{disableWarnings:true});
     window.__emuLogin=(uid,name)=>Au.signInWithCredential(AUTH,Au.GoogleAuthProvider.credential(JSON.stringify({sub:uid,email:uid+'@example.com',name,email_verified:true})))}
   if(join)PENDING_JOIN=join;
+  // 캘린더 등에서 ?new=1&title=..&date=..&start=..&end=..&loc=..&courts=N&cn=3,4&p=이름~F|이름~M 로 열면 새 대진에 값을 채운다.
+  // 로그인 전이어도 남도록 이 기기에 잠깐 보관하고, 주소의 쿼리는 지운다.
+  if(q.get('new')==='1'){const pre={t:Date.now()};for(const k of ['title','date','start','end','loc','courts','cn','p'])if(q.get(k)!=null)pre[k]=q.get(k);
+    try{localStorage.setItem('tbkNew',JSON.stringify(pre))}catch(e){}
+    const keep=new URLSearchParams(location.search);['new','title','date','start','end','loc','courts','cn','p'].forEach(k=>keep.delete(k));const qs=keep.toString();
+    history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#home')}
   let first=true;
   Au.onAuthStateChanged(AUTH,async u=>{USER=u;ME=u?u.uid:null;
     if(view){const [b,c]=view.split('.');
@@ -1733,6 +1749,9 @@ async function migrateLocal(){if(MIGRATING||!LIST.length)return;MIGRATING=true;l
     GUEST=false;CLOUD=!!u;unsub();if(!u){R=null;renderResult()}
     await loadHome();
     if(u)await migrateLocal();
+    {let pre=null;try{pre=JSON.parse(localStorage.getItem('tbkNew')||'null')}catch(e){}
+      if(pre&&Date.now()-pre.t>3600e3){try{localStorage.removeItem('tbkNew')}catch(e){}pre=null}
+      if(pre){if(!u){needLogin();return}try{localStorage.removeItem('tbkNew')}catch(e){}applyPrefill(pre);return}}
     if(PENDING_JOIN){const c=PENDING_JOIN;if(u){PENDING_JOIN=null;history.replaceState(null,'',location.pathname+'#home');location.hash='home';showTab()}joinDialog(c);return}
     if(u&&first){first=false;let last=null;try{last=localStorage.getItem('tbk1d')}catch(e){}
       if(last&&(location.hash==='#bracket'||location.hash==='#rank')){if(!(await openCloud(last,{quiet:true})))location.hash='home';showTab()}}
