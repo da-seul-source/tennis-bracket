@@ -573,7 +573,7 @@ button.danger{color:#c2410c}button.danger:not(.sheetb button){background:#fff1ec
         <label class="f">종료<input type="time" id="iEnd" step="300"></label>
         <label class="f span2">테니스장<input id="iLoc" placeholder="예: 시민 테니스장"></label>
         <div class="f span2 cfield"><span>코트 수</span><div class="cstep" id="cStep"><button type="button" data-cd="-1" aria-label="코트 줄이기">−</button><b><span id="cN">2</span>면</b><button type="button" data-cd="1" aria-label="코트 늘리기">+</button></div><small class="mut" id="cHint"></small></div>
-        <div class="f span2 cfield"><span>코트 번호 <span class="opt">(선택, 비워 두면 1번부터)</span></span><div class="cnames" id="cNames"></div></div>
+        <div class="f span2 cfield"><span>코트 번호 <span class="opt">(선택, 비워 두면 1번부터 · A, B도 돼요)</span></span><div class="cnames" id="cNames"></div></div>
       </div>
     </section>
   </div>
@@ -734,7 +734,7 @@ S.players.forEach(p=>{if(p.tier==null)p.tier=p.vet?3:1});if(S.scale==='lv'){S.sc
 for(const [k,v] of Object.entries({format:'rot',nTeams:2,teamMode:'vs',rank:'win'}))if(S[k]==null)S[k]=v;
 S.players.forEach(p=>{if(p.team==null)p.team=0;if(p.pair==null)p.pair=0});mig(S);
 const TN=['A팀','B팀','C팀','D팀'];
-const cl=n=>/^\d+$/.test(n)?n+'번 코트':n;
+const cl=n=>/^\d+$/.test(n)?n+'번 코트':/^[A-Za-z]$/.test(n)?n.toUpperCase()+' 코트':n;
 const save=()=>{try{localStorage.setItem('tbk1',JSON.stringify(S))}catch(e){}};
 let R=null; // result
 
@@ -884,7 +884,7 @@ function buildPlan(){
   S.plan=out;
 }
 const PTY={AUTO:'자동',XD:'혼성복식',SD:'여복·남복',ANY:'자유복식',S:'단식',WD:'여자복식',MD:'남자복식',SW:'여자단식',SM:'남자단식',PAIR:'페어전'},PTO=['AUTO','XD','SD','ANY','S','WD','MD','SW','SM','PAIR'];
-const cs=n=>/^\d+$/.test(n)?n+'번':n;
+const cs=n=>/^\d+$/.test(n)?n+'번':/^[A-Za-z]$/.test(n)?n.toUpperCase()+' 코트':n;
 const perOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):['AUTO','XD','SD','ANY','S'].includes(k);
 const typeOk=k=>S.sport==='single'?isS(k):S.format==='pair'?(k==='PAIR'||(S.sport==='mixed'&&k==='S')):k!=='PAIR'&&(S.sport==='mixed'||!isS(k));
 function renderPlan(){
@@ -949,7 +949,7 @@ const bind=(id,key,num)=>$(id).addEventListener('input',e=>{let v=e.target.value
   if(key==='games'||key.startsWith('c.'))buildPlan();if(key==='games'||key.startsWith('c.')||key==='mode')renderPlan();save();renderReadout()});
 bind('#iTitle','title');bind('#iDate','date');$('#iDate').addEventListener('input',()=>{$('#iTitle').placeholder='비워 두면 \''+autoTitle()+'\''});bind('#iStart','start');bind('#iEnd','end');bind('#iLoc','loc');
 bind('#cWD','c.WD',1);bind('#cSD','c.SD',1);bind('#cAUTO','c.AUTO',1);bind('#cXD','c.XD',1);bind('#cMD','c.MD',1);bind('#cANY','c.ANY',1);bind('#cPAIR','c.PAIR',1);bind('#cSW','c.SW',1);bind('#cSM','c.SM',1);bind('#cS','c.S',1);bind('#iWarm','warm',1);bind('#iClean','clean',1);bind('#iMode','mode');
-function renderCNames(){$('#cNames').innerHTML=S.courtNames.map((n,i)=>`<input data-ci="${i}" value="${n===String(i+1)?'':esc(n)}" placeholder="${i+1}번" inputmode="numeric" maxlength="6" aria-label="${i+1}번째 코트 번호">`).join('')}
+function renderCNames(){$('#cNames').innerHTML=S.courtNames.map((n,i)=>`<input data-ci="${i}" value="${n===String(i+1)?'':esc(n)}" placeholder="${i+1}번" maxlength="6" autocapitalize="characters" aria-label="${i+1}번째 코트 번호">`).join('')}
 $('#cNames').addEventListener('input',e=>{const i=+e.target.dataset.ci;if(isNaN(i))return;S.courtNames[i]=e.target.value.replace(/번|코트/g,'').trim()||String(i+1);save();renderReadout()});
 function setCourts(n){n=Math.max(1,Math.min(8,n));const a=S.courtNames.slice(0,n);while(a.length<n)a.push(String(a.length+1));S.courtNames=a;S.courts=n;renderCNames();courtsChanged(true)}
 function courtsChanged(){$('#cN').textContent=S.courts;document.querySelector('[data-cd="-1"]').disabled=S.courts<=1;document.querySelector('[data-cd="1"]').disabled=S.courts>=8;
@@ -1500,7 +1500,7 @@ function asText(){
   let s=`🎾 ${m.title||'테니스'} 경기 일정\n${wd(m.date)} ${m.start}–${m.end}${m.loc?' @'+m.loc:''}\n게임당 ${m.slot}분 · ${m.courtNames.map(cl).join(', ')}\n`;
   {const CP=comp(R);if(CP.length)s+='\n'+CP.map(c=>`${c.label}: ${c.ids.map(id=>P[id].name).join(', ')}`).join('\n')+'\n'}
   const EX=extras(m);if(EX.pre)s+=`\n[${fmt(EX.pre.t0)}–${fmt(EX.pre.t1)}] 몸풀기\n`;
-  R.rounds.forEach((r,i)=>{s+=`\n[${i+1}R ${fmt(r.t0)}–${fmt(r.t1)}]\n`;r.games.forEach(g=>{s+=` ${/^\d+$/.test(g.cn)?g.cn+'번':g.cn} : ${nm(g.A)} vs ${nm(g.B)}${g.sa||g.sb?` (${g.sa||0}:${g.sb||0})`:''}\n`});if(r.rest.length)s+=` 휴식: ${r.rest.map(id=>P[id].name).join(', ')}\n`});if(EX.post)s+=`\n[${fmt(EX.post.t0)}–${fmt(EX.post.t1)}] 뒷정리\n`;
+  R.rounds.forEach((r,i)=>{s+=`\n[${i+1}R ${fmt(r.t0)}–${fmt(r.t1)}]\n`;r.games.forEach(g=>{s+=` ${cs(g.cn)} : ${nm(g.A)} vs ${nm(g.B)}${g.sa||g.sb?` (${g.sa||0}:${g.sb||0})`:''}\n`});if(r.rest.length)s+=` 휴식: ${r.rest.map(id=>P[id].name).join(', ')}\n`});if(EX.post)s+=`\n[${fmt(EX.post.t0)}–${fmt(EX.post.t1)}] 뒷정리\n`;
   const st=standings();if(st.done&&m.ranked){const ln=(r,i)=>` ${i+1}. ${r.name||P[r.id].name}  ${r.w}승 ${r.l}패  득실 ${r.f-r.a>0?'+':''}${r.f-r.a}\n`;
     if(st.grp)s+=`\n🏆 ${st.gl}\n`+st.grp.map(ln).join('');if(st.gl!=='페어 순위')s+=`\n🏅 개인 순위\n`+st.ind.slice(0,10).map(ln).join('')}
   return s;
