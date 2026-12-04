@@ -1801,7 +1801,8 @@ async function loadHome(){if(!CLOUD||GUEST)return renderHome();
       let t=0;try{JSON.parse(d.layout).rounds.forEach(r=>t+=r.games.length)}catch(e){}const it={date:d.date,keep:!!d.keep};if(m.role==='host'&&d.ownerUid===ME&&!d.keep&&daysLeft(it)!=null&&daysLeft(it)<0){PURGE.add(did);return}out.push({did,keep:!!d.keep,src:m.src||srcLocal()[did]||'',role:m.role,status:d.status||'live',t,title:d.title,date:d.date,start:d.start,end:d.end,loc:d.location,upd:msOf(d.updatedAt)||msOf(d.createdAt)||0})}))}catch(e){console.error(e)}
   CL=out;renderHome();purgeOld()}
 let SORT=(()=>{try{return localStorage.getItem('tbSort')||'date'}catch(e){return 'date'}})();
-const sortCL=()=>CL.sort(SORT==='upd'?(a,b)=>b.upd-a.upd:(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.start||'').localeCompare(a.start||'')||b.upd-a.upd);
+// 날짜순: 오늘·앞으로 있을 대진은 가까운 날부터, 지난 대진은 그 아래에 최근 것부터
+const sortCL=()=>{const td=today(),past=c=>!c.date||c.date<td?1:0;return CL.sort(SORT==='upd'?(a,b)=>b.upd-a.upd:(a,b)=>past(a)-past(b)||(past(a)?(b.date||'').localeCompare(a.date||'')||(b.start||'').localeCompare(a.start||''):(a.date||'').localeCompare(b.date||'')||(a.start||'').localeCompare(b.start||''))||b.upd-a.upd)};
 const cloudItem=c=>`<div class="sitem"><button data-cl="${esc(c.did)}"><b>${esc(c.title)}</b><span>${esc(wd(c.date))} ${esc(c.start)}–${esc(c.end)}${c.loc?' · '+esc(c.loc):''}</span><span class="tags"><i>${ROLE[c.role]||''}</i><i>${c.t}게임</i>${stTag(c)}${keepTag(c)}</span></button>${c.role==='host'?`<button class="more" data-more="${esc(c.did)}" aria-label="더보기">⋯</button>`:'<span></span>'}</div>`;
 const KEEP_DAYS=10;
 /* 보관하지 않은 대진이 지워지기까지 남은 날 (경기 날짜 기준). 경기 전이면 null */
